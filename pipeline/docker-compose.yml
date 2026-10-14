@@ -1,0 +1,15 @@
+# Local Postgres + pgvector for developing the pipeline and API. On the Hetzner box (ADR-0018) the
+# same image runs behind the reverse proxy.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: filmer
+      POSTGRES_PASSWORD: filmer
+      POSTGRES_DB: filmer
+    ports:
+      - "5432:5432"
+    volumes:
+      - filmer-pg:/var/lib/postgresql/data
+volumes:
+  filmer-pg:

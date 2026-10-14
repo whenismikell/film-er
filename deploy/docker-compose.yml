@@ -1,0 +1,42 @@
+# film—er backend on the Hetzner server (ADR-0018, ADR-0020).
+# Postgres is not published to the internet; the API is reachable only through the reverse proxy.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: filmer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in deploy/.env}
+      POSTGRES_DB: filmer
+    volumes:
+      - filmer-pg:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"   # loopback only: reached from the Mac through an SSH tunnel for loads
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U filmer -d filmer"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  api:
+    build: ../api
+    image: filmer-api:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://filmer:${POSTGRES_PASSWORD}@db:5432/filmer
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8010:8000"   # public, plain HTTP, development only (no domain yet). Move behind TLS before release.
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+
+volumes:
+  filmer-pg:

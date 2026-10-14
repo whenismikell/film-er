@@ -1,0 +1,50 @@
+name: Filmer
+options:
+  bundleIdPrefix: app.filmer
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+targets:
+  Filmer:
+    type: application
+    platform: iOS
+    sources:
+      - path: Filmer
+        excludes: ["Info.plist"]
+    info:
+      path: Filmer/Info.plist
+      properties:
+        CFBundleDisplayName: "film—er"
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Automatic
+        ITSAppUsesNonExemptEncryption: false
+        # Development only: the backend is reached by IP over plain HTTP until it has a domain + TLS. Remove before release.
+        # Do not add NSAllowsLocalNetworking next to it: iOS then ignores NSAllowsArbitraryLoads entirely.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.filmer.ios
+        PRODUCT_NAME: Filmer
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: V8JZZN7C86
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: "YES"
+schemes:
+  Filmer:
+    build:
+      targets: { Filmer: all }
+    run:
+      config: Debug

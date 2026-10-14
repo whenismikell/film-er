@@ -1,0 +1,28 @@
+[project]
+name = "filmer-pipeline"
+version = "0.1.0"
+description = "Offline feature pipeline for film—er: TMDB catalogue, Tag Genome, embeddings, tag inference, film vectors (ADR-0019)."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "httpx>=0.27",
+    "duckdb>=1.1",
+    "polars>=1.9",
+    "numpy>=2.0",
+    "scikit-learn>=1.5",
+    "sentence-transformers>=3.1",
+    "pyarrow>=17",
+    "python-dotenv>=1.0",
+    "typer>=0.12",
+    "tqdm>=4.66",
+    "psycopg[binary]>=3.2",
+]
+
+[project.scripts]
+filmer-pipeline = "filmer_pipeline.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["filmer_pipeline"]
