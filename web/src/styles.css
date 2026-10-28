@@ -87,7 +87,8 @@ img { display: block; }
 .poster img { width: 100%; height: 100%; object-fit: cover; }
 .poster-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg, #3a3a3c, #2c2c2e); }
 .poster-inset { position: absolute; inset: 0; border: 1px solid rgba(255,255,255,.14); pointer-events: none; mix-blend-mode: plus-lighter; }
-.pblur { position: absolute; left: 0; right: 0; pointer-events: none; }
+.pblur { position: absolute; left: 0; right: 0; pointer-events: none; border-radius: inherit; overflow: hidden; }
+/* backdrop-filter layers ignore an ancestor's rounded overflow clip once the card is transformed, so the band clips itself */
 .pblur-layer { position: absolute; inset: 0; }
 
 /* ---------- seed ---------- */
@@ -134,7 +135,10 @@ img { display: block; }
 .deck { position: relative; flex: 1; margin: 8px 20px; display: grid; place-items: center; min-height: 0; }
 .deck-loading { color: var(--fg2); display: grid; place-items: center; }
 .card-slot { position: absolute; width: 100%; max-width: 100%; aspect-ratio: 2 / 3; max-height: 100%; touch-action: pan-y; }
-.card-slot.top { z-index: 1; cursor: grab; }
+.card-slot.top { z-index: 1; cursor: grab; user-select: none; -webkit-user-select: none; }
+/* gesture containment: nothing under the pointer reacts until the drag ends */
+body.gesture-grabbing { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+body.gesture-grabbing * { pointer-events: none; user-select: none; -webkit-user-select: none; cursor: grabbing; }
 .flip { position: relative; width: 100%; height: 100%; perspective: 1200px; }
 .flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
 .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }

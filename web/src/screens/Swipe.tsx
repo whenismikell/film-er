@@ -1,4 +1,5 @@
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
+import { grab } from '../lib/gesture'
 import { useEffect, useState } from 'react'
 import { FlipCard } from '../components/FlipCard'
 import { Flag, Heart, Star, XMark } from '../components/Icons'
@@ -12,6 +13,7 @@ import { settings } from '../lib/settings'
 import { useStore } from '../lib/store'
 
 export function Swipe() {
+  useEffect(() => grab.end, [])
   const s = useStore(session)
   const st = useStore(settings)
   const [flipped, setFlipped] = useState(false)
@@ -64,7 +66,9 @@ export function Swipe() {
         {top && (
           <motion.div key={top.tmdb_id} className="card-slot top" style={{ x, rotate }}
             drag={!showHint && leaving === null ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={1} dragMomentum={false}
+            onDragStart={grab.start}
             onDragEnd={(_, info) => {
+              grab.end()
               const projected = info.offset.x + info.velocity.x * 0.2
               if (Math.abs(projected) > 176 || Math.abs(info.offset.x) > 110) commit(top, projected > 0 || info.offset.x > 0)
               else animate(x, 0, { type: 'spring', duration: 0.45, bounce: 0.35 })
