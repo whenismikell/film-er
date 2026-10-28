@@ -1,5 +1,10 @@
 # film—er backend on the Hetzner server (ADR-0018, ADR-0020).
 # Postgres is not published to the internet; the API is reachable only through the reverse proxy.
+#
+# HTTPS: the company tool's Caddy owns 80/443 on this box, so `web` also joins that stack's network
+# (`company-tool_internal`) and Caddy proxies film-er.michalismikellis.dev -> filmer-web:80 (see Caddyfile.snippet).
+# Containers carry explicit names because service names (`api`, `db`) collide with the company tool's on the
+# shared network; nginx reaches the API as `filmer-api`.
 services:
   db:
     image: pgvector/pgvector:pg17
@@ -25,6 +30,7 @@ services:
   api:
     build: ../api
     image: filmer-api:latest
+    container_name: filmer-api
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://filmer:${POSTGRES_PASSWORD}@db:5432/filmer
@@ -44,13 +50,23 @@ services:
       args:
         VITE_API_BASE: ${VITE_API_BASE:-/api}   # relative: nginx proxies /api/ to the api container
     image: filmer-web:latest
+    container_name: filmer-web
     restart: unless-stopped
     ports:
-      - "8080:80"   # portfolio demo (ADR-0026); 8080 is proxyable by Cloudflare for HTTPS later
+      - "8080:80"   # plain-HTTP demo by IP; retire once everything uses https://film-er.michalismikellis.dev
+    networks:
+      - default
+      - proxy
     deploy:
       resources:
         limits:
           memory: 64m
+
+networks:
+  proxy:
+    # The network the company tool's Caddy lives on. Created by that stack; must exist before `up`.
+    external: true
+    name: company-tool_internal
 
 volumes:
   filmer-pg:

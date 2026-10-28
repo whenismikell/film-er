@@ -1,4 +1,20 @@
-# If the server runs Caddy, add this site block (replace the hostname):
-api.filmer.example.com {
-    reverse_proxy 127.0.0.1:8010
+# Site block for film-er in the company tool's Caddy (deploy/Caddyfile in github.com/whenismikell/company-tool).
+# That file is deployed by the company tool's CI, so the block is committed THERE; this copy is the reference.
+# `filmer-web` resolves because the web container joins the company-tool_internal network (docker-compose.yml).
+# After the Caddyfile changes on the server: docker restart company-tool-caddy-1 (single-file bind mount keeps
+# the old inode after a `git reset --hard`).
+
+film-er.michalismikellis.dev {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+
+	# nginx in filmer-web serves the SPA, caches /assets/* itself, and proxies /api/* to the API.
+	reverse_proxy filmer-web:80
 }
