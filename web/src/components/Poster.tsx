@@ -5,7 +5,7 @@ export function Poster({ url, radius = 20, children, className = '', style }: {
   url: string | null; radius?: number; children?: ReactNode; className?: string; style?: CSSProperties
 }) {
   return (
-    <div className={`poster ${className}`} style={{ borderRadius: radius, ...style }}>
+    <div className={`poster ${className}`} style={{ borderRadius: radius, '--r': `${radius}px`, ...style } as CSSProperties}>
       {url ? <img src={url} alt="" draggable={false} /> : <div className="poster-placeholder" />}
       {children}
       <div className="poster-inset" style={{ borderRadius: radius }} />

@@ -24,7 +24,7 @@ export function Swipe() {
   const rotate = useTransform(x, [-200, 200], [-11, 11])
   const yesOpacity = useTransform(x, [30, 110], [0, 1])
   const noOpacity = useTransform(x, [-30, -110], [0, 1])
-  const top = s.queue[0], next = s.queue[1]
+  const top = s.queue[0]
   const seedLine = s.session ? titleLine(s.session.seed) : ''
 
   useEffect(() => { setShowHint(st.showHelpers) }, [st.showHelpers])
@@ -57,29 +57,32 @@ export function Swipe() {
 
       <div className="deck">
         {!top && <div className="deck-loading"><span className="spinner-dot" /></div>}
-        {next && (
-          <motion.div className="card-slot" style={{ scale: 0.94, y: 14 }} animate={{ opacity: flipped ? 0 : 1 }}
-            transition={{ duration: flipped ? 0.08 : 0.15, delay: flipped ? 0 : 0.4 }}>
-            <CardFace card={next} flipped={false} region={st.region} />
-          </motion.div>
-        )}
-        {top && (
-          <motion.div key={top.tmdb_id} className="card-slot top" style={{ x, rotate }}
-            drag={!showHint && leaving === null ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={1} dragMomentum={false}
-            onDragStart={grab.start}
-            onDragEnd={(_, info) => {
-              grab.end()
-              const projected = info.offset.x + info.velocity.x * 0.2
-              if (Math.abs(projected) > 176 || Math.abs(info.offset.x) > 110) commit(top, projected > 0 || info.offset.x > 0)
-              else animate(x, 0, { type: 'spring', duration: 0.45, bounce: 0.35 })
-            }}
-            onTap={() => { if (!showHint) setFlipped((f) => !f) }}>
-            <CardFace card={top} flipped={flipped} region={st.region} />
-            <motion.div className="stamp yes" style={{ opacity: yesOpacity }}>WOULD WATCH</motion.div>
-            <motion.div className="stamp no" style={{ opacity: noOpacity }}>NOPE</motion.div>
-            <AnimatePresence>{showHint && <motion.div key="hint" className="hint-layer" exit={{ opacity: 0 }} transition={{ duration: 0.3 }}><TapHint onDismiss={() => setShowHint(false)} /></motion.div>}</AnimatePresence>
-          </motion.div>
-        )}
+        {s.queue.slice(0, 2).map((card, i) => {
+          const isTop = i === 0
+          return (
+            <motion.div key={card.tmdb_id} className={`card-slot${isTop ? ' top' : ''}`}
+              style={isTop ? { x, rotate } : undefined}
+              initial={isTop ? false : { scale: 0.88, y: 30, opacity: 0 }}
+              animate={isTop ? { scale: 1, y: 0, opacity: 1 } : { scale: 0.94, y: 14, opacity: flipped ? 0 : 1 }}
+              transition={isTop ? { type: 'spring', duration: 0.55, bounce: 0.22 } : { type: 'spring', duration: 0.5, bounce: 0.1, opacity: { duration: flipped ? 0.08 : 0.25, delay: flipped ? 0 : 0.15 } }}
+              drag={isTop && !showHint && leaving === null ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={1} dragMomentum={false}
+              onDragStart={grab.start}
+              onDragEnd={(_, info) => {
+                grab.end()
+                const projected = info.offset.x + info.velocity.x * 0.2
+                if (Math.abs(projected) > 176 || Math.abs(info.offset.x) > 110) commit(card, projected > 0 || info.offset.x > 0)
+                else animate(x, 0, { type: 'spring', duration: 0.45, bounce: 0.35 })
+              }}
+              onTap={() => { if (isTop && !showHint) setFlipped((f) => !f) }}>
+              <CardFace card={card} flipped={isTop && flipped} region={st.region} />
+              {isTop && <>
+                <motion.div className="stamp yes" style={{ opacity: yesOpacity }}>WOULD WATCH</motion.div>
+                <motion.div className="stamp no" style={{ opacity: noOpacity }}>NOPE</motion.div>
+                <AnimatePresence>{showHint && <motion.div key="hint" className="hint-layer" exit={{ opacity: 0 }} transition={{ duration: 0.3 }}><TapHint onDismiss={() => setShowHint(false)} /></motion.div>}</AnimatePresence>
+              </>}
+            </motion.div>
+          )
+        })}
       </div>
 
       <div className="controls">
