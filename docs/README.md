@@ -82,7 +82,7 @@ Costs: none beyond what already exists. TMDB free tier (non-commercial, attribut
 1. ~~Pipeline~~ **Done 2026-10-12** (`pipeline/`, results in its README): 23,480 films, vectors and availability in Postgres; Drive anchor validated.
 2. ~~API~~ **Done 2026-10-14** (`api/`): search, sessions, verdicts with the ADR-0016 scorer, early finish, showdown, feedback. 11 tests; ~25 ms per verdict.
 3. ~~App~~ **Done 2026-10-15** (`ios/`, SwiftUI, XcodeGen project): morphing title, Spotlight-free top search, swipe deck with flip cards and tap hint, fixed-slot showdown with intro and collisions, ambient pick screen with confetti, OKLCH brand pills, settings. Tested on an iPhone 16 (iOS 27) against the Hetzner backend.
-4. Portfolio demo and publishing decisions (open).
+4. ~~Portfolio demo~~ **Web replica done 2026-10-28** (`web/`, React + Vite + Motion, ADR-0026): same backend, every screen replicated, served by nginx on the server at port 8080 inside a CSS iPhone frame. Publishing decisions still open.
 
 ## 8. Outstanding before release
 - **App icon**: none yet; `ios/Filmer/Assets.xcassets/AppIcon.appiconset` is an empty set.

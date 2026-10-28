@@ -13,3 +13,6 @@ Prerequisites on the server: Docker with the compose plugin, a reverse proxy tha
 
 Memory on the server: Postgres and API are each capped at 1 GB; typical use is far below that.
 Nightly availability refresh (ADR-0008) is not wired yet: re-run the pipeline `catalogue` + `load-remote.sh` when needed.
+
+## Web demo (ADR-0026)
+`deploy/deploy.sh` also syncs `web/` and builds the `web` service: a static Vite build served by nginx on port 8080. Open `http://<server-ip>:8080/`. The Hetzner Cloud Firewall needs an inbound TCP 8080 rule, like 8010. For HTTPS without touching the company tool's Caddy: put a domain on Cloudflare (free), proxied, origin port 8080.

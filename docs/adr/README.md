@@ -27,3 +27,4 @@
 | [0023](0023-poster-first-card.md) | Cards are poster-first; tap flips to details | accepted |
 | [0024](0024-latest-ios-only.md) | Support the latest major iOS only | accepted |
 | [0025](0025-server-side-scoring-prefetch.md) | Scoring on the server; app holds a prefetched queue | accepted (default, reversible) |
+| [0026](0026-web-demo.md) | Web replica of the app for the portfolio, hosted on the Hetzner server | accepted |

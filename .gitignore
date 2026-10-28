@@ -2,3 +2,4 @@
 */.env
 deploy/.env
 .DS_Store
+.playwright-mcp/

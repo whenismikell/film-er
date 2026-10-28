@@ -38,5 +38,19 @@ services:
         limits:
           memory: 768m
 
+  web:
+    build:
+      context: ../web
+      args:
+        VITE_API_BASE: ${VITE_API_BASE:-http://2.28.114.134:8010}
+    image: filmer-web:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"   # portfolio demo (ADR-0026); 8080 is proxyable by Cloudflare for HTTPS later
+    deploy:
+      resources:
+        limits:
+          memory: 64m
+
 volumes:
   filmer-pg:
