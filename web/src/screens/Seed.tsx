@@ -15,7 +15,7 @@ let hasMorphed = false
 export function Seed() {
   const s = useStore(session)
   const st = useStore(settings)
-  const [title, setTitle] = useState(hasMorphed ? 'film—er' : 'film')
+  const [title, setTitle] = useState(hasMorphed ? 'film-er' : 'film')
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState<SearchHit[]>([])
@@ -25,7 +25,7 @@ export function Seed() {
 
   useEffect(() => {
     if (hasMorphed) return
-    const t = setTimeout(() => { setTitle('film—er'); hasMorphed = true }, 2500)
+    const t = setTimeout(() => { setTitle('film-er'); hasMorphed = true }, 2500)
     return () => clearTimeout(t)
   }, [])
 

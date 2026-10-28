@@ -2,12 +2,12 @@
 export function Landing() {
   return (
     <aside className="landing">
-      <img className="landing-logo" src="/logo.png" alt="film—er" width="1254" height="1254" decoding="async" />
+      <img className="landing-logo" src="/logo.png" alt="film-er" width="1254" height="1254" decoding="async" />
       <div className="landing-copy">
-        <p className="landing-lead">Can't decide what to watch tonight? film—er turns the choice into a game.</p>
+        <p className="landing-lead">Can't decide what to watch tonight? film-er turns the choice into a game.</p>
         <ol className="landing-steps">
           <li><b>Start with one film you love.</b> That's the only thing we ask.</li>
-          <li><b>Swipe.</b> Right if you'd watch it tonight, left if not. Every right swipe teaches film—er what you're in the mood for, and the next cards get sharper. Lefts are free, so be picky.</li>
+          <li><b>Swipe.</b> Right if you'd watch it tonight, left if not. Every right swipe teaches film-er what you're in the mood for, and the next cards get sharper. Lefts are free, so be picky.</li>
           <li><b>Showdown.</b> Once your shortlist is full, it's this or that: two films, you tap one, the winner stays until only one is left.</li>
           <li><b>Tonight's pick.</b> One film, plus where to stream it. Done.</li>
         </ol>

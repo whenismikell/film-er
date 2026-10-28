@@ -11,7 +11,7 @@ struct SeedSearchView: View {
     @State private var showSettings = false
     @State private var searchOpen = false
     @FocusState private var searchFocused: Bool
-    @State private var title = SeedSearchView.hasMorphed ? "film—er" : "film"
+    @State private var title = SeedSearchView.hasMorphed ? "film-er" : "film"
     static var hasMorphed = false
 
     /// The system large-title face: 34 pt bold, scaled with Dynamic Type.
@@ -62,7 +62,7 @@ struct SeedSearchView: View {
             guard !Self.hasMorphed else { return }
             try? await Task.sleep(for: .milliseconds(2500))
             guard !Task.isCancelled else { return }
-            title = "film—er"
+            title = "film-er"
             Self.hasMorphed = true
         }
     }

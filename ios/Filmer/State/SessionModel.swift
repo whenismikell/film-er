@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// One film—er session: seed → swiping → showdown → pick (docs/README.md §2 state machine).
+/// One film-er session: seed → swiping → showdown → pick (docs/README.md §2 state machine).
 @MainActor @Observable
 final class SessionModel {
     enum Phase: Equatable {

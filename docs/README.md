@@ -84,6 +84,8 @@ Costs: none beyond what already exists. TMDB free tier (non-commercial, attribut
 3. ~~App~~ **Done 2026-10-15** (`ios/`, SwiftUI, XcodeGen project): morphing title, Spotlight-free top search, swipe deck with flip cards and tap hint, fixed-slot showdown with intro and collisions, ambient pick screen with confetti, OKLCH brand pills, settings. Tested on an iPhone 16 (iOS 27) against the Hetzner backend.
 4. ~~Portfolio demo~~ **Web replica done 2026-10-28** (`web/`, React + Vite + Motion, ADR-0026): same backend, every screen replicated, served by nginx on the server at port 8080 inside a CSS iPhone frame. Publishing decisions still open.
 
+Naming: since 2026-10-28 all product copy (web, iOS, bundle display name, page title) writes the name **film-er** with a plain hyphen, matching the logo. The em-dash spelling survives only in these design docs and the repo history.
+
 ## 8. Outstanding before release
 - App icon: done 2026-10-28 (flat 1024px PNG cropped from the logo artwork). Optional: rebuild it as a layered Icon Composer `.icon` for the iOS 26 glass treatment.
 - HTTPS domain for the API, then remove `NSAllowsArbitraryLoads` from `ios/project.yml`.

@@ -8,7 +8,7 @@ struct APIError: LocalizedError, Sendable {
     var errorDescription: String? { message }
 }
 
-/// Thin async client for the film—er backend (ADR-0025). Stateless; safe to copy.
+/// Thin async client for the film-er backend (ADR-0025). Stateless; safe to copy.
 struct APIClient: Sendable {
     var baseURL: URL
 
