@@ -66,12 +66,8 @@ img { display: block; }
 .landing-steps b { color: var(--fg); font-weight: 600; }
 .landing-soon { color: var(--accent); font-weight: 600; }
 .store-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-.store-wrap { display: inline-block; cursor: not-allowed; }
-.store-pill { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: rgba(255,255,255,.08);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: var(--fg); pointer-events: none; }
-.store-pill:disabled { opacity: .45; }
-.store-pill > span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; font-size: 16px; font-weight: 600; letter-spacing: -0.2px; }
-.store-pill small { font-size: 10px; font-weight: 500; letter-spacing: 0; opacity: .8; }
+.store-wrap { display: inline-block; cursor: not-allowed; line-height: 0; }
+.store-badge { height: 48px; width: auto; opacity: .5; filter: grayscale(.35); pointer-events: none; user-select: none; }
 .landing-hint { margin: 16px 0 0; font-size: 13px; color: var(--fg3); }
 .page { position: absolute; inset: 0; }
 
