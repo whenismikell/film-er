@@ -16,3 +16,13 @@ Nightly availability refresh (ADR-0008) is not wired yet: re-run the pipeline `c
 
 ## Web demo (ADR-0026)
 `deploy/deploy.sh` also syncs `web/` and builds the `web` service: a static Vite build served by nginx on port 8080. Open `http://<server-ip>:8080/`. The Hetzner Cloud Firewall needs an inbound TCP 8080 rule, like 8010. For HTTPS without touching the company tool's Caddy: put a domain on Cloudflare (free), proxied, origin port 8080.
+
+## Domain and HTTPS (Cloudflare, free)
+The company tool's Caddy owns 80/443 on this server, so film-er's TLS terminates at Cloudflare instead:
+1. Cloudflare → Add site `michalismikellis.dev` (Free plan). It imports the existing DNS records; check them.
+2. Porkbun → Domain → Nameservers: replace with the two Cloudflare nameservers shown. Wait for "Active".
+3. Cloudflare DNS: `A  film-er  2.28.114.134`, proxy ON (orange cloud).
+4. Rules → Origin Rules → create: *if* Hostname equals `film-er.michalismikellis.dev` *then* Destination port = 8080.
+5. SSL/TLS → Overview: mode **Flexible** (origin is plain HTTP on 8080). Edge Certificates: **Always Use HTTPS** on.
+6. Done: https://film-er.michalismikellis.dev serves the page, and `/api/*` is proxied by the web container's nginx to the API, so no second hostname and no CORS.
+Later hardening: Cloudflare Origin CA certificate in nginx on 8443 with mode Full (strict); restrict the Hetzner 8080 rule to Cloudflare's IP ranges; point the iOS app at `https://film-er.michalismikellis.dev/api` and drop `NSAllowsArbitraryLoads`.

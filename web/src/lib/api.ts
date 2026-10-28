@@ -1,6 +1,6 @@
 // Mirrors api/filmer_api/models.py. Field names are the API's snake_case.
 
-export const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) ?? 'http://2.28.114.134:8010'
+export const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) ?? '/api'
 
 export interface Provider { id: number; name: string; logo: string | null }
 export interface Card {

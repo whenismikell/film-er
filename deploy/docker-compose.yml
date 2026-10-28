@@ -32,7 +32,7 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "8010:8000"   # public, plain HTTP, development only (no domain yet). Move behind TLS before release.
+      - "8010:8000"   # plain HTTP by IP, still used by the iOS build; retire once the app points at the HTTPS /api route
     deploy:
       resources:
         limits:
@@ -42,7 +42,7 @@ services:
     build:
       context: ../web
       args:
-        VITE_API_BASE: ${VITE_API_BASE:-http://2.28.114.134:8010}
+        VITE_API_BASE: ${VITE_API_BASE:-/api}   # relative: nginx proxies /api/ to the api container
     image: filmer-web:latest
     restart: unless-stopped
     ports:
