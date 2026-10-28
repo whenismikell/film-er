@@ -15,11 +15,15 @@ export function Landing() {
         <p className="landing-soon">Coming soon.</p>
       </div>
       <div className="store-row">
-        <span className="store-wrap" title="Not available" aria-disabled="true">
-          <img className="store-badge" src="/badges/app-store.svg" alt="Download on the App Store (not available yet)" height="48" draggable={false} />
+        <span className="store-wrap" title="Not available">
+          <button className="store-pill" disabled aria-disabled="true" aria-label="Download on the App Store (not available yet)">
+            <span className="store-art store-art-apple" aria-hidden />
+          </button>
         </span>
-        <span className="store-wrap" title="Not available" aria-disabled="true">
-          <img className="store-badge store-badge-play" src="/badges/google-play.svg" alt="Get it on Google Play (not available yet)" height="48" draggable={false} />
+        <span className="store-wrap" title="Not available">
+          <button className="store-pill" disabled aria-disabled="true" aria-label="Get it on Google Play (not available yet)">
+            <span className="store-art store-art-play" aria-hidden />
+          </button>
         </span>
       </div>
       <p className="landing-hint">Until then, the phone on the left is the real thing. Give it a spin.</p>
