@@ -28,20 +28,51 @@ img { display: block; }
 .small { font-size: 13px; }
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- phone frame ---------- */
-.stage { height: 100%; display: grid; place-items: center; background: radial-gradient(120% 100% at 50% 0%, #1a1a1f, #0a0a0a 70%); }
-.iphone { width: 433px; height: 892px; padding: 20px; border-radius: 76px; background: #1b1b1d;
-  box-shadow: 0 0 0 2px #3a3a3c, 0 0 0 4px #141416, 0 40px 90px rgba(0,0,0,.6); transform-origin: center; }
-.iphone-screen { width: 393px; height: 852px; border-radius: 56px; overflow: hidden; background: var(--bg); position: relative; }
+/* ---------- phone frame + landing ---------- */
+.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; gap: clamp(32px, 6vw, 96px); padding: 36px clamp(20px, 5vw, 72px); flex-wrap: wrap;
+  background: radial-gradient(120% 100% at 50% 0%, #1a1a1f, #0a0a0a 70%); }
+.phone-slot { flex: none; position: relative; }
+/* iPhone 16: 433×892pt body, titanium-coloured band, black bezel, 55pt screen corners */
+.iphone { position: absolute; top: 0; left: 0; width: 433px; height: 892px; padding: 20px; border-radius: 75px; background: #0b0b0c; transform-origin: top left;
+  box-shadow: 0 0 0 1px #1d1d20, 0 0 0 4px #303034, 0 0 0 5px #0d0d0e, 0 50px 110px rgba(0,0,0,.7), 0 12px 30px rgba(0,0,0,.5); }
+.iphone::before { content: ""; position: absolute; inset: -4px; border-radius: 79px; padding: 1px; pointer-events: none;
+  background: linear-gradient(165deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 30%, rgba(255,255,255,0) 55%, rgba(255,255,255,.2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.iphone > [class^="btn-"] { position: absolute; width: 4px; background: linear-gradient(90deg, #4a4a4f, #2c2c30); border-radius: 2px 0 0 2px; }
+.btn-action { left: -8px; top: 176px; height: 32px; }
+.btn-vol-up { left: -8px; top: 226px; height: 66px; }
+.btn-vol-down { left: -8px; top: 304px; height: 66px; }
+.btn-power { right: -8px; top: 246px; height: 104px; border-radius: 0 2px 2px 0 !important; background: linear-gradient(270deg, #4a4a4f, #2c2c30) !important; }
+.btn-camera { right: -7px; top: 486px; height: 58px; width: 3px !important; border-radius: 0 2px 2px 0 !important; background: linear-gradient(270deg, #3a3a3f, #232326) !important; }
+.iphone-screen { width: 393px; height: 852px; border-radius: 55px; overflow: hidden; background: var(--bg); position: relative; }
 .screen { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
 .screen-native { --inset-top: env(safe-area-inset-top, 0px); --inset-bottom: env(safe-area-inset-bottom, 0px); }
 .screen-framed { --inset-top: 59px; --inset-bottom: 34px; }
-.statusbar { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 34px 0 40px; font-size: 17px; font-weight: 600; z-index: 50; pointer-events: none; }
-.statusbar-right { display: flex; gap: 6px; align-items: center; font-size: 11px; letter-spacing: -1px; }
-.battery { display: inline-block; width: 27px; height: 13px; border: 1.5px solid rgba(255,255,255,.4); border-radius: 4px; position: relative; }
-.battery::after { content: ""; position: absolute; inset: 2px; background: #fff; border-radius: 2px; }
+/* iOS centres the clock in the left "ear" and the indicators in the right one, level with the island */
+.statusbar { position: absolute; top: 11px; left: 0; right: 0; height: 37px; display: flex; justify-content: space-between; z-index: 50; pointer-events: none; }
+.statusbar-ear { width: 134px; display: flex; align-items: center; justify-content: center; }
+.statusbar-time { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+.statusbar-right { gap: 7px; }
 .island { position: absolute; top: 11px; left: 50%; width: 125px; height: 37px; transform: translateX(-50%); background: #000; border-radius: 20px; z-index: 50; pointer-events: none; }
-.homebar { position: absolute; bottom: 8px; left: 50%; width: 139px; height: 5px; transform: translateX(-50%); background: #fff; border-radius: 3px; opacity: .9; z-index: 50; pointer-events: none; }
+.homebar { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; transform: translateX(-50%); background: #fff; border-radius: 3px; z-index: 50; pointer-events: none; }
+
+.landing { flex: 0 1 460px; min-width: 320px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: var(--fg); }
+.landing-logo { width: 340px; height: auto; margin: -56px 0 -48px -56px; user-select: none; -webkit-user-drag: none; }
+.landing-copy { font-size: 16px; line-height: 1.5; color: var(--fg2); }
+.landing-copy p { margin: 0 0 14px; }
+.landing-lead { font-size: 22px; line-height: 1.3; font-weight: 600; color: var(--fg); letter-spacing: -0.2px; }
+.landing-steps { margin: 0 0 14px; padding-left: 22px; }
+.landing-steps li { margin-bottom: 8px; padding-left: 4px; }
+.landing-steps b { color: var(--fg); font-weight: 600; }
+.landing-soon { color: var(--accent); font-weight: 600; }
+.store-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.store-wrap { display: inline-block; cursor: not-allowed; }
+.store-pill { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px 0 14px; border-radius: 999px; background: rgba(255,255,255,.08);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: var(--fg); pointer-events: none; }
+.store-pill:disabled { opacity: .45; }
+.store-pill > span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; font-size: 16px; font-weight: 600; letter-spacing: -0.2px; }
+.store-pill small { font-size: 10px; font-weight: 500; letter-spacing: 0; opacity: .8; }
+.landing-hint { margin: 16px 0 0; font-size: 13px; color: var(--fg3); }
 .page { position: absolute; inset: 0; }
 
 /* ---------- glass ---------- */

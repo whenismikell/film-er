@@ -85,7 +85,7 @@ Costs: none beyond what already exists. TMDB free tier (non-commercial, attribut
 4. ~~Portfolio demo~~ **Web replica done 2026-10-28** (`web/`, React + Vite + Motion, ADR-0026): same backend, every screen replicated, served by nginx on the server at port 8080 inside a CSS iPhone frame. Publishing decisions still open.
 
 ## 8. Outstanding before release
-- **App icon**: none yet; `ios/Filmer/Assets.xcassets/AppIcon.appiconset` is an empty set.
+- App icon: done 2026-10-28 (flat 1024px PNG cropped from the logo artwork). Optional: rebuild it as a layered Icon Composer `.icon` for the iOS 26 glass treatment.
 - HTTPS domain for the API, then remove `NSAllowsArbitraryLoads` from `ios/project.yml`.
 - Hetzner Cloud Firewall rule for TCP 8010 can be dropped once the API sits behind Caddy on 443.
 - TMDB and Tag Genome licensing if the app is ever monetised (ADR-0013, ADR-0017).

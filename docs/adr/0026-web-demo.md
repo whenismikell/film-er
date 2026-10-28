@@ -15,3 +15,4 @@ Build a web client of the same backend (ADR-0004, ADR-0018) that replicates ever
 - The API needs CORS for the web origin.
 - Served on plain HTTP by IP (port 8080) until a domain exists; port 8080 is one Cloudflare can proxy, so HTTPS can later come from a free Cloudflare front without touching the company tool's Caddy.
 - The iOS app remains the primary product; the web replica is a demo and must not drift ahead of it.
+- 2026-10-28: on wide screens the frame sits beside a landing panel (logo artwork, four-step explanation, inert App Store / Google Play pills with a "Not available" tooltip, "Coming soon"). The frame follows iPhone 16 point geometry: 393×852 screen with 55pt corners inside a 433×892 body, 59/34pt safe areas, island 125×37 at 11pt, clock and indicators centred in the two "ears". A photographic bezel (Apple Design Resources "Product Bezels") can replace the CSS body later without touching the screen layer.
