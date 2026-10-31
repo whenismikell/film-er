@@ -48,8 +48,8 @@ function MobileStage({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
     document.body.classList.toggle('sheet-open', open)
-    // Safari tints its status bar from theme-color: gradient top on the pitch, black behind the sheet
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', open ? '#000000' : '#1a1a1f')
+    // Safari tints both its bars from theme-color: the page base on the pitch, black behind the sheet
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', open ? '#000000' : '#0a0a0a')
     return () => document.body.classList.remove('sheet-open')
   }, [open])
   return (
