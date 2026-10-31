@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Landing } from './Landing'
 
 /** iPhone 16 geometry in points: 393×852 screen, 59pt top / 34pt bottom safe areas, 55pt screen radius. */
@@ -19,7 +20,7 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
     return () => { mq.removeEventListener('change', onChange); window.removeEventListener('resize', onChange); clearInterval(tick) }
   }, [])
 
-  if (!framed) return <div className="screen screen-native">{children}</div>
+  if (!framed) return <MobileStage>{children}</MobileStage>
   return (
     <div className="stage">
       <div className="phone-slot" style={{ width: BODY_W * scale, height: BODY_H * scale }}>
@@ -38,6 +39,34 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
         </div>
       </div>
       <Landing />
+    </div>
+  )
+}
+/** Phone browsers get the same pitch, stacked, with the app behind a "Demo app" button: it slides up as a
+ *  full-screen sheet with a Done bar, like a UIKit full-screen cover. */
+function MobileStage({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    document.body.classList.toggle('sheet-open', open)
+    return () => document.body.classList.remove('sheet-open')
+  }, [open])
+  return (
+    <div className="mstage">
+      <Landing mobile onDemo={() => setOpen(true)} />
+      <AnimatePresence>
+        {open && (
+          <motion.div className="demo-sheet" role="dialog" aria-label="film-er demo"
+            initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
+            transition={{ type: 'spring', duration: 0.5, bounce: 0 }}>
+            <div className="demo-bar">
+              <span className="demo-bar-side" />
+              <b>film-er demo</b>
+              <button className="demo-done" onClick={() => setOpen(false)}>Done</button>
+            </div>
+            <div className="demo-body"><div className="screen screen-native screen-sheet">{children}</div></div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

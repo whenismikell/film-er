@@ -1,7 +1,8 @@
-/** Portfolio copy shown beside the phone on wide screens. The store buttons are deliberately inert. */
-export function Landing() {
+/** Portfolio copy shown beside the phone on wide screens, or above the demo button on a phone.
+ *  The store buttons are deliberately inert. */
+export function Landing({ mobile = false, onDemo }: { mobile?: boolean; onDemo?: () => void }) {
   return (
-    <aside className="landing">
+    <aside className={mobile ? 'landing landing-mobile' : 'landing'}>
       <img className="landing-logo" src="/logo.png" alt="film-er" width="1254" height="1254" decoding="async" />
       <div className="landing-copy">
         <p className="landing-lead">Can't decide what to watch tonight? film-er turns the choice into a game.</p>
@@ -16,7 +17,7 @@ export function Landing() {
       </div>
       <div className="store-row">
         <span className="store-wrap" title="Not available">
-          <button className="store-pill" disabled aria-disabled="true" aria-label="Download on the App Store (not available yet)">
+          <button className="store-pill" disabled aria-disabled="true" aria-label="Available on the App Store (not available yet)">
             <span className="store-art store-art-apple" aria-hidden />
           </button>
         </span>
@@ -26,7 +27,17 @@ export function Landing() {
           </button>
         </span>
       </div>
-      <p className="landing-hint">Until then, the phone on the left is the real thing. Give it a spin.</p>
+      {mobile ? (
+        <>
+          <button className="demo-btn" onClick={onDemo}>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><path d="M3.5 1.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L4.4 1.3a.6.6 0 0 0-.9.5z" fill="currentColor" /></svg>
+            Demo app
+          </button>
+          <p className="landing-hint">Until then, the demo is the real thing. Give it a spin.</p>
+        </>
+      ) : (
+        <p className="landing-hint">Until then, the phone on the left is the real thing. Give it a spin.</p>
+      )}
     </aside>
   )
 }
