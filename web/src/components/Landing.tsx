@@ -1,3 +1,6 @@
+import appStore from '../assets/app-store-mono.svg?raw'
+import googlePlay from '../assets/google-play-mono.svg?raw'
+
 /** Portfolio copy shown beside the phone on wide screens, or above the demo button on a phone.
  *  The store buttons are deliberately inert. */
 export function Landing({ mobile = false, onDemo }: { mobile?: boolean; onDemo?: () => void }) {
@@ -18,12 +21,12 @@ export function Landing({ mobile = false, onDemo }: { mobile?: boolean; onDemo?:
       <div className="store-row">
         <span className="store-wrap" title="Not available">
           <button className="store-pill" disabled aria-disabled="true" aria-label="Available on the App Store (not available yet)">
-            <span className="store-art store-art-apple" aria-hidden />
+            <span className="store-art store-art-apple" aria-hidden dangerouslySetInnerHTML={{ __html: appStore }} />
           </button>
         </span>
         <span className="store-wrap" title="Not available">
           <button className="store-pill" disabled aria-disabled="true" aria-label="Get it on Google Play (not available yet)">
-            <span className="store-art store-art-play" aria-hidden />
+            <span className="store-art store-art-play" aria-hidden dangerouslySetInnerHTML={{ __html: googlePlay }} />
           </button>
         </span>
       </div>
