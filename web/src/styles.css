@@ -18,7 +18,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body, #root { height: 100%; margin: 0; }
 body { background: #0a0a0a; color: var(--fg); font-family: var(--font); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
-/* phone: the gradient lives on a fixed layer (.mbg); html keeps a flat colour for overscroll and body must stay transparent so it doesn't paint over that layer */
+/* phone: html keeps the flat base colour for overscroll; the body stays transparent so the page's own gradient shows */
 @media (max-width: 699.98px) { html { background: #0a0a0a; } body { background: transparent; } }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 button:disabled { opacity: 0.35; cursor: default; }
@@ -272,9 +272,8 @@ textarea { width: 100%; background: var(--bg3); border: 0; border-radius: 12px; 
   padding: calc(var(--inset-top) + 28px) 20px calc(var(--inset-bottom) + 48px); }
 /* Safari tints BOTH its status bar and its glass tab bar with theme-color, so that colour must equal the page base
    (#0a0a0a) or one of the bars shows a lighter box. The glow therefore sits behind the logo, not on the top edge.
-   Sized to the large viewport (100lvh covers the area under the tab bar, which `inset: 0` does not) and extended
-   below it so bottom overscroll never shows the html colour either. */
-.mbg { position: fixed; top: 0; left: 0; right: 0; height: 200lvh; z-index: -1; background-color: #0a0a0a;
+   It is painted on the page itself (one viewport tall, no repeat) so it scrolls with the content. */
+.mstage { background-color: #0a0a0a;
   background-image: linear-gradient(180deg, #0a0a0a 0, #0a0a0a 4px, rgba(10,10,10,0) 70px), radial-gradient(95% 34% at 50% 20%, #1c1c22, rgba(10,10,10,0) 100%);
   background-size: 100% 100lvh; background-repeat: no-repeat; }
 .landing-mobile { flex: none; width: 100%; max-width: 440px; min-width: 0; align-items: center; text-align: center; }
