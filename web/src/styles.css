@@ -268,7 +268,10 @@ textarea { width: 100%; background: var(--bg3); border: 0; border-radius: 12px; 
 /* The gradient's top row is one flat colour (#1a1a1f) and theme-color is the same value, so Safari's status bar
    continues the page. The gradient is a fixed layer so rubber-band overscroll shows it too. */
 .mstage { min-height: 100%; display: flex; flex-direction: column; align-items: center;
-  padding: calc(var(--inset-top) + 28px) 20px calc(var(--inset-bottom) + 40px); }
+  padding: calc(var(--inset-top) + 28px) 20px calc(var(--inset-bottom) + 132px); }
+/* Safari's floating toolbar blurs whatever sits under it; this fade keeps that region plain dark so the red button never smears into it */
+.mfade { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--inset-bottom) + 120px); z-index: 5; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(10,10,10,0), #0a0a0a 45%); }
 .mbg { position: fixed; inset: 0; z-index: -1;
   background: linear-gradient(180deg, #1a1a1f 0, #1a1a1f 6px, rgba(26,26,31,0) 150px), radial-gradient(120% 100% at 50% 0%, #1a1a1f, #0a0a0a 70%); }
 .landing-mobile { flex: none; width: 100%; max-width: 440px; min-width: 0; align-items: center; text-align: center; }
