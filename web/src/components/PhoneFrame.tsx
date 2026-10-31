@@ -54,6 +54,7 @@ function MobileStage({ children }: { children: ReactNode }) {
   }, [open])
   return (
     <div className="mstage">
+      <div className="mbg" aria-hidden />
       <Landing mobile onDemo={() => setOpen(true)} />
       <AnimatePresence>
         {open && (
