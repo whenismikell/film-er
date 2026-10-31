@@ -15,7 +15,6 @@ export function Landing({ mobile = false, onDemo }: { mobile?: boolean; onDemo?:
           <li><b>Showdown.</b> Once your shortlist is full, it's this or that: two films, you tap one, the winner stays until only one is left.</li>
           <li><b>Tonight's pick.</b> One film, plus where to stream it. Done.</li>
         </ol>
-        <p>No account, no history, no homework. Every night starts fresh, like a new game.</p>
         <p className="landing-soon">Coming soon.</p>
       </div>
       <div className="store-row">
