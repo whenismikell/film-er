@@ -56,7 +56,6 @@ function MobileStage({ children }: { children: ReactNode }) {
     <div className="mstage">
       <div className="mbg" aria-hidden />
       <Landing mobile onDemo={() => setOpen(true)} />
-      <div className="mfade" aria-hidden />
       <AnimatePresence>
         {open && (
           <motion.div className="demo-sheet" role="dialog" aria-label="film-er demo"
