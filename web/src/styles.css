@@ -34,19 +34,11 @@ img { display: block; }
 .stage { min-height: 100%; display: flex; align-items: center; justify-content: center; gap: clamp(32px, 6vw, 96px); padding: 36px clamp(20px, 5vw, 72px); flex-wrap: wrap;
   background: radial-gradient(120% 100% at 50% 0%, #1a1a1f, #0a0a0a 70%); }
 .phone-slot { flex: none; position: relative; }
-/* iPhone 16: 433×892pt body, titanium-coloured band, black bezel, 55pt screen corners */
-.iphone { position: absolute; top: 0; left: 0; width: 433px; height: 892px; padding: 20px; border-radius: 75px; background: #0b0b0c; transform-origin: top left;
-  box-shadow: 0 0 0 1px #1d1d20, 0 0 0 4px #303034, 0 0 0 5px #0d0d0e, 0 50px 110px rgba(0,0,0,.7), 0 12px 30px rgba(0,0,0,.5); }
-.iphone::before { content: ""; position: absolute; inset: -4px; border-radius: 79px; padding: 1px; pointer-events: none;
-  background: linear-gradient(165deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 30%, rgba(255,255,255,0) 55%, rgba(255,255,255,.2));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-.iphone > [class^="btn-"] { position: absolute; width: 4px; background: linear-gradient(90deg, #4a4a4f, #2c2c30); border-radius: 2px 0 0 2px; }
-.btn-action { left: -8px; top: 176px; height: 32px; }
-.btn-vol-up { left: -8px; top: 226px; height: 66px; }
-.btn-vol-down { left: -8px; top: 304px; height: 66px; }
-.btn-power { right: -8px; top: 246px; height: 104px; border-radius: 0 2px 2px 0 !important; background: linear-gradient(270deg, #4a4a4f, #2c2c30) !important; }
-.btn-camera { right: -7px; top: 486px; height: 58px; width: 3px !important; border-radius: 0 2px 2px 0 !important; background: linear-gradient(270deg, #3a3a3f, #232326) !important; }
-.iphone-screen { width: 393px; height: 852px; border-radius: 55px; overflow: hidden; background: var(--bg); position: relative; }
+/* Apple's iPhone 16 bezel artwork over the live screen: 453×912pt body, screen at (30,30) 393×852pt, radius 56pt */
+.iphone { position: absolute; top: 0; left: 0; width: 453px; height: 912px; transform-origin: top left; }
+.iphone-shadow { position: absolute; inset: 36px 14px 20px; border-radius: 72px; box-shadow: 0 50px 110px rgba(0,0,0,.7), 0 12px 30px rgba(0,0,0,.5); }
+.iphone .iphone-screen { position: absolute; width: 393px; height: 852px; overflow: hidden; background: var(--bg); z-index: 1; }
+.bezel { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .screen { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
 .screen-native { --inset-top: env(safe-area-inset-top, 0px); --inset-bottom: env(safe-area-inset-bottom, 0px); }
 .screen-framed { --inset-top: 59px; --inset-bottom: 34px; }
@@ -55,7 +47,6 @@ img { display: block; }
 .statusbar-ear { width: 134px; display: flex; align-items: center; justify-content: center; }
 .statusbar-time { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
 .statusbar-right { gap: 7px; }
-.island { position: absolute; top: 11px; left: 50%; width: 125px; height: 37px; transform: translateX(-50%); background: #000; border-radius: 20px; z-index: 50; pointer-events: none; }
 .homebar { position: absolute; bottom: 8px; left: 50%; width: 134px; height: 5px; transform: translateX(-50%); background: #fff; border-radius: 3px; z-index: 50; pointer-events: none; }
 
 .landing { flex: 0 1 460px; min-width: 320px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: var(--fg); }

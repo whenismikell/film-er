@@ -1,9 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Landing } from './Landing'
+import bezel from '../assets/iphone16-black.webp'
 
-/** iPhone 16 geometry in points: 393×852 screen, 59pt top / 34pt bottom safe areas, 55pt screen radius. */
-const BODY_W = 433, BODY_H = 892
+/** Apple's official iPhone 16 bezel (Design Resources > Product Bezels, Black, portrait), exported at 2x.
+ *  Measured from the PNG at 3px/pt: body 453×912pt, screen cut-out 393×852pt at (30, 30), corner radius ≈56pt (fitted). */
+const BODY_W = 453, BODY_H = 912, SCREEN_X = 30, SCREEN_Y = 30, SCREEN_R = 56
 
 /** On wide screens the app sits inside a CSS iPhone 16 next to the landing copy; on a phone browser it
  *  fills the viewport and uses the real safe-area insets. */
@@ -25,17 +27,17 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
     <div className="stage">
       <div className="phone-slot" style={{ width: BODY_W * scale, height: BODY_H * scale }}>
         <div className="iphone" style={{ transform: `scale(${scale})` }}>
-          <span className="btn-action" aria-hidden /><span className="btn-vol-up" aria-hidden /><span className="btn-vol-down" aria-hidden />
-          <span className="btn-power" aria-hidden /><span className="btn-camera" aria-hidden />
-          <div className="iphone-screen screen screen-framed">
+          <div className="iphone-shadow" aria-hidden />
+          <div className="iphone-screen screen screen-framed" style={{ left: SCREEN_X, top: SCREEN_Y, borderRadius: SCREEN_R }}>
             <div className="statusbar" aria-hidden>
               <span className="statusbar-ear statusbar-time">{time}</span>
               <span className="statusbar-ear statusbar-right"><Cellular /><Wifi /><Battery /></span>
             </div>
-            <div className="island" aria-hidden />
             {children}
             <div className="homebar" aria-hidden />
           </div>
+          {/* the bezel sits over the screen; its cut-out (and the Dynamic Island) are part of the artwork */}
+          <img className="bezel" src={bezel} alt="" width={BODY_W} height={BODY_H} draggable={false} />
         </div>
       </div>
       <Landing />
