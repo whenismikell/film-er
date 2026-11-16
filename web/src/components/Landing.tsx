@@ -35,10 +35,10 @@ export function Landing({ mobile = false, onDemo }: { mobile?: boolean; onDemo?:
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden><path d="M3.5 1.8v10.4a.6.6 0 0 0 .9.5l8.3-5.2a.6.6 0 0 0 0-1L4.4 1.3a.6.6 0 0 0-.9.5z" fill="currentColor" /></svg>
             Demo app
           </button>
-          <p className="landing-hint">Until then, the demo is the real thing. Give it a spin.</p>
+          <p className="landing-hint">Until then, try the web version of the app in the demo above. It's Tinder, for films.</p>
         </>
       ) : (
-        <p className="landing-hint">Until then, the phone on the left is the real thing. Give it a spin.</p>
+        <p className="landing-hint">Until then, try the web version of the app on the phone on the left. It's Tinder, for films.</p>
       )}
     </aside>
   )
