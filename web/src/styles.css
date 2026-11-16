@@ -286,3 +286,7 @@ body.sheet-open { overflow: hidden; }
 .demo-done { justify-self: end; color: var(--accent); font-size: 17px; font-weight: 600; padding: 8px 12px; }
 .demo-body { flex: 1; position: relative; min-height: 0; }
 .screen-sheet { --inset-top: 4px; }
+
+/* iOS shows no persistent scroll bar; macOS with a mouse does, and the rounded corners crop it. Hide it on the in-app scrollers. */
+.card-back-scroll, .pick-scroll, .results, .sheet { scrollbar-width: none; }
+.card-back-scroll::-webkit-scrollbar, .pick-scroll::-webkit-scrollbar, .results::-webkit-scrollbar, .sheet::-webkit-scrollbar { display: none; }
