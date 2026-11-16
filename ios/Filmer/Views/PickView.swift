@@ -12,12 +12,6 @@ struct PickView: View {
 
     var body: some View {
         GeometryReader { geo in
-        ZStack(alignment: .top) {
-        // Fixed ambient header, anchored to the screen top and extended far above it, so the status-bar
-        // area is covered from the very first frame of the entrance, before the layout settles.
-        AmbientBackdrop(url: card.poster, overscroll: 400)
-            .frame(height: geo.safeAreaInsets.top + 520)
-            .ignoresSafeArea(edges: .top)
         ScrollView {
             VStack(spacing: 20) {
                 // Ambient header: the poster, with a blurred copy of itself filling everything above it,
@@ -85,9 +79,14 @@ struct PickView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 32)
             }
+            // Ambient header behind the scroll content, so it travels with the poster. Extended 400pt
+            // above the content to cover the status-bar area and the rubber-band overscroll.
+            .background(alignment: .top) {
+                AmbientBackdrop(url: card.poster, overscroll: 400)
+                    .frame(height: geo.safeAreaInsets.top + 520)
+            }
         }
         .ignoresSafeArea(edges: .top)
-        }
         }
         .background(Color(.systemBackground))
         .overlay {
