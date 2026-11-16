@@ -10,7 +10,7 @@ export function Landing({ mobile = false, onDemo }: { mobile?: boolean; onDemo?:
       <div className="landing-copy">
         <p className="landing-lead">Can't decide what to watch tonight?<br />film-er turns the choice into a game.</p>
         <ol className="landing-steps">
-          <li><b>Start with one film similar to what you're in the mood to watch.</b> That's the one input required.</li>
+          <li><b>Start with one film.</b> Pick a film similar to what you're in the mood to watch. That's the one input required.</li>
           <li><b>Swipe.</b> Right if you'd watch it tonight, left if not. Every right swipe teaches film-er what you're in the mood for, and the next cards get sharper. Lefts are free, so be picky.</li>
           <li><b>Showdown.</b> Once your shortlist is full, it's this or that: two films, you tap one, the winner stays until only one is left.</li>
           <li><b>Tonight's pick.</b> One film, plus where to stream it. Done.</li>
