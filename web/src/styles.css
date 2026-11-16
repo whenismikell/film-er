@@ -197,10 +197,10 @@ body.gesture-grabbing * { pointer-events: none; user-select: none; -webkit-user-
 
 /* ---------- pick ---------- */
 .pick { position: absolute; inset: 0; overflow: hidden; }
-.ambient { position: absolute; left: 0; right: 0; top: -400px; height: calc(var(--inset-top) + 920px); pointer-events: none; overflow: hidden;
+.ambient { position: absolute; left: 0; right: 0; top: -400px; height: calc(var(--inset-top) + 920px); pointer-events: none; overflow: hidden; z-index: -1;
   mask-image: linear-gradient(to bottom, black 0, black calc(100% - 90px), transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 0, black calc(100% - 90px), transparent 100%); }
 .ambient img { width: 100%; height: 100%; object-fit: cover; filter: blur(48px) brightness(.72); transform: scale(1.2); }
-.pick-scroll { position: absolute; inset: 0; overflow-y: auto; padding-top: calc(var(--inset-top) + 24px); display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.pick-scroll { position: absolute; inset: 0; overflow-y: auto; isolation: isolate; padding-top: calc(var(--inset-top) + 24px); display: flex; flex-direction: column; align-items: center; gap: 20px; }
 .pick-scroll > * { flex: none; }
 .tonight { font-size: 13px; font-weight: 600; text-transform: uppercase; color: rgba(255,255,255,.85); }
 .pick-poster { width: 280px; box-shadow: 0 14px 24px rgba(0,0,0,.35); }

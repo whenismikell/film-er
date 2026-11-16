@@ -23,8 +23,9 @@ export function Pick({ card }: { card: Card }) {
   const rt = runtimeText(card)
   return (
     <div className="pick">
-      <div className="ambient" aria-hidden>{card.poster && <img src={card.poster} alt="" />}</div>
       <div className="pick-scroll">
+        {/* inside the scroller so the glow travels with the poster instead of staying fixed behind the content */}
+        <div className="ambient" aria-hidden>{card.poster && <img src={card.poster} alt="" />}</div>
         <div className="tonight">Tonight</div>
         <Poster url={card.poster} radius={28} className="pick-poster" />
         <h1 className="pick-title">{titleLine(card)}</h1>
