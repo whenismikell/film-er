@@ -79,3 +79,12 @@ JustWatch, through TMDB. Mood tags from the MovieLens Tag Genome (Vig, Sen and R
 runs at no cost and carries no monetisation ([ADR-0013](docs/adr/0013-no-monetisation-v1.md),
 [ADR-0017](docs/adr/0017-zero-running-cost.md)). Film posters are loaded from TMDB's image service at runtime
 and are not stored in this repository. Tinder is a trademark of Match Group; film-er is not affiliated with it.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The data it uses keeps its own terms: TMDB and the
+MovieLens Tag Genome are licensed for non-commercial use (see above).
+
+## Author
+
+Built by Michalis Mikellis · [michalismikellis.dev](https://www.michalismikellis.dev)
