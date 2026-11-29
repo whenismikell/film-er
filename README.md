@@ -6,7 +6,7 @@ where to stream, rent or buy it in your country.
 
 **Live:** [film-er.michalismikellis.dev](https://film-er.michalismikellis.dev) ·
 [web app](https://film-er.michalismikellis.dev/app/) ·
-[first landing page](https://film-er.michalismikellis.dev/legacy/)
+[legacy landing page](https://film-er.michalismikellis.dev/legacy/)
 
 ![The landing page's ranking section: a swipe goes to the scorer, which weighs mood, story, and cast and crew](docs/images/landing-ranking.jpg)
 
