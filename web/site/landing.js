@@ -333,8 +333,13 @@ if (tryCard) {
       addEventListener('blur', release);   // the window losing focus mid-drag ends the gesture
     }
   });
-  // the keyboard swipes too: the arrow keys, as in the app
+  // the keyboard swipes too: the arrow keys, as in the app. A screen reader hears the film on the card (step 1
+  // can change it) and the two keys.
   card.tabIndex = 0;
+  const name = () => card.setAttribute('aria-label',
+    `${(card.querySelector('.fl-title')?.textContent || 'A film').trim()}: right arrow keeps it, left arrow passes`);
+  name();
+  card.addEventListener('focus', name);
   card.addEventListener('keydown', e => {
     if (busy || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();
