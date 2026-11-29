@@ -33,6 +33,5 @@ Filmer/
 Scoring lives on the server ([ADR-0025](../docs/adr/0025-server-side-scoring-prefetch.md)); the app holds a
 prefetched queue of six cards, so a swipe never waits on the network.
 
-The API address defaults to the server's plain-HTTP port and can be changed in the app's Settings screen.
-Before any release it moves to `https://film-er.michalismikellis.dev/api` and the App Transport Security
-exception in `project.yml` is removed ([design overview, section 8](../docs/README.md)).
+The app talks to `https://film-er.michalismikellis.dev/api` over HTTPS, with no App Transport Security
+exception; the address can be changed in the app's Settings screen (for a local API, for example).

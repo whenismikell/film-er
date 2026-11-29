@@ -7,8 +7,10 @@ final class Settings {
     static let targets = [15, 30, 50, 100]
     static let quickRegions = ["CY", "GR", "US", "GB", "DE", "FR"]
 
-    /// Backend on the Hetzner server (ADR-0018). Plain HTTP by IP during development; HTTPS once it has a domain.
-    static let defaultAPIBase = "http://2.28.114.134:8010"
+    /// Backend on the Hetzner server (ADR-0018), behind the site's HTTPS proxy (ADR-0027).
+    static let defaultAPIBase = "https://film-er.michalismikellis.dev/api"
+    /// The plain-HTTP address used before the backend had HTTPS; an install that saved it moves to the default.
+    static let retiredAPIBases: Set<String> = ["http://2.28.114.134:8010"]
 
     var target: Int { didSet { defaults.set(target, forKey: "target") } }
     var region: String { didSet { defaults.set(region, forKey: "region") } }
@@ -25,7 +27,9 @@ final class Settings {
         let stored = defaults.integer(forKey: "target")
         target = Settings.targets.contains(stored) ? stored : 30
         region = defaults.string(forKey: "region") ?? (Locale.current.region?.identifier ?? "US")
-        apiBase = defaults.string(forKey: "apiBase") ?? Settings.defaultAPIBase
+        let savedBase = defaults.string(forKey: "apiBase")
+        if let savedBase, Settings.retiredAPIBases.contains(savedBase) { defaults.removeObject(forKey: "apiBase") }
+        apiBase = savedBase.flatMap { Settings.retiredAPIBases.contains($0) ? nil : $0 } ?? Settings.defaultAPIBase
         showHelpers = defaults.object(forKey: "showHelpers") as? Bool ?? true
         availableRegions = defaults.stringArray(forKey: "availableRegions") ?? Settings.quickRegions
         completedSessions = defaults.integer(forKey: "completedSessions")
@@ -38,7 +42,7 @@ final class Settings {
     }
 
     var client: APIClient {
-        APIClient(baseURL: URL(string: apiBase) ?? URL(string: "http://127.0.0.1:8000")!)
+        APIClient(baseURL: URL(string: apiBase) ?? URL(string: Settings.defaultAPIBase)!)
     }
 
     func refreshRegions() async {

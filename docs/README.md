@@ -89,7 +89,6 @@ Naming: since 2026-10-28 all product copy (web, iOS, bundle display name, page t
 
 ## 8. Outstanding before release
 - App icon: done 2026-10-28 (flat 1024px PNG cropped from the logo artwork). Optional: rebuild it as a layered Icon Composer `.icon` for the iOS 26 glass treatment.
-- HTTPS domain for the API, then remove `NSAllowsArbitraryLoads` from `ios/project.yml`.
-- Hetzner Cloud Firewall rule for TCP 8010 can be dropped once the API sits behind Caddy on 443.
+- ~~HTTPS for the API~~ **Done 2026-11-29:** the iOS app uses `https://film-er.michalismikellis.dev/api`, the ATS exception is gone, and ports 8010/8080 are no longer published.
 - TMDB and Tag Genome licensing if the app is ever monetised (ADR-0013, ADR-0017).
 - Nightly availability refresh (ADR-0008) is manual: re-run the pipeline `catalogue` step and `deploy/load-remote.sh`.

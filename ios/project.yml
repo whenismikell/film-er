@@ -27,10 +27,6 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIUserInterfaceStyle: Automatic
         ITSAppUsesNonExemptEncryption: false
-        # Development only: the backend is reached by IP over plain HTTP until it has a domain + TLS. Remove before release.
-        # Do not add NSAllowsLocalNetworking next to it: iOS then ignores NSAllowsArbitraryLoads entirely.
-        NSAppTransportSecurity:
-          NSAllowsArbitraryLoads: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.filmer.ios
