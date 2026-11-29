@@ -24,14 +24,14 @@ where to stream, rent or buy it in your country.
 ## How it works
 
 ```
- Mac, offline                         Hetzner server (Docker)                     Clients
- ┌──────────────────────────┐  load  ┌────────────────────────────────┐  HTTPS  ┌──────────────────────┐
- │ pipeline                 │──────▶│ Postgres + pgvector             │         │ iPhone app (SwiftUI) │
- │  TMDB catalogue          │        │  23,480 films, vectors,         │◀───────▶│ web app (React)      │
- │  sentence embeddings     │        │  availability in 139 regions    │         │ landing page         │
- │  Tag Genome + inference  │        │ FastAPI: search, sessions,      │         └──────────────────────┘
- └──────────────────────────┘        │  verdicts, showdown, feedback   │
-                                     └────────────────────────────────┘
+ Mac, offline                         Hetzner server (Docker)                    Clients
++--------------------------+  load   +--------------------------------+  HTTPS  +----------------------+
+| pipeline                 |-------->| Postgres + pgvector            |         | iPhone app (SwiftUI) |
+|   TMDB catalogue         |         |   23,480 films, vectors,       |<------->| web app (React)      |
+|   sentence embeddings    |         |   availability in 139 regions  |         | landing page         |
+|   Tag Genome + inference |         | FastAPI: search, sessions,     |         +----------------------+
++--------------------------+         |   verdicts, showdown, feedback |
+                                     +--------------------------------+
 ```
 
 1. **Every film is a vector.** 384 dimensions describe its story (an embedding of its overview, keywords and
