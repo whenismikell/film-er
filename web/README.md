@@ -1,0 +1,55 @@
+# film-er web
+
+Everything served at [film-er.michalismikellis.dev](https://film-er.michalismikellis.dev) from one nginx
+container ([ADR-0026](../docs/adr/0026-web-demo.md), [ADR-0027](../docs/adr/0027-landing-at-root.md)):
+
+| Address | What | Source |
+|---|---|---|
+| `/` | The landing page | [`site/`](site/): static HTML, CSS and JavaScript |
+| `/app/` | The web app: a replica of the iPhone app on the same API, in an iPhone frame on wide screens and full screen on a phone | [`src/`](src/): React 19, TypeScript, Vite, Motion |
+| `/legacy/` | The first landing page, kept as it shipped | the same React build, which reads its path |
+| `/api/` | The backend, proxied to the API container | [`../api`](../api/) |
+
+```bash
+npm ci
+npm run dev        # the app alone, with hot reload: http://localhost:5173/app/
+npm run build      # type-check, then the whole site into dist/
+npm run preview    # serve dist/ as deployed: http://localhost:4173
+```
+
+`dev` and `preview` proxy `/api` to the live site, so the catalogue search and sessions work without a local
+backend; `FILMER_API=http://localhost:8000 npm run dev` uses a local API instead.
+
+## Layout
+
+```
+web/
+├── site/                  the landing page (served at /)
+│   ├── index.html         markup and copy
+│   ├── landing.css        the page's own styles, over the design kit
+│   ├── landing.js         the hero's swipe loop, the four interactive steps, the poster flips, the counters
+│   ├── src/counter.ts     the counting numbers (Motion), bundled into dist/counter.js
+│   ├── assets/            a vendored design kit (layout, motion, diagrams), used unmodified
+│   └── img/               logo lettering, icons, the iPhone bezel
+├── src/                   the React app (served at /app/ and /legacy/)
+│   ├── screens/           seed search, swipe deck, showdown, pick
+│   ├── components/        cards, flip, confetti, provider pills, the phone frame
+│   └── lib/               API client and session state
+├── public/                the app's icons and logo
+├── scripts/assemble.mjs   lays the built site round the app in dist/
+├── nginx.conf             routes /, /app/, /legacy/ and /api/
+└── Dockerfile             build stage + nginx
+```
+
+## Build output
+
+`npm run build` runs `tsc`, builds the app into `dist/app/` with base `/app/`, copies `site/` to the root of
+`dist/`, places the legacy entry at `dist/legacy/index.html`, and bundles the counter into `dist/counter.js`.
+The app's files are content-hashed and cached for a year; the site's files keep fixed names and revalidate.
+
+## Notes
+
+- Posters are loaded from TMDB's image service at runtime and never stored here.
+- The landing page respects `prefers-reduced-motion`: the loops hold a still frame and the numbers stand as written.
+- The demo dialog on wide screens embeds the app at `/app/?embed=1`; on a phone, "Try the demo" opens
+  `/app/?demo=landing` full screen, and its Done button returns to the landing.
