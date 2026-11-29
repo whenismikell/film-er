@@ -107,9 +107,18 @@ if (dialog && typeof dialog.showModal === 'function') {
   const live = dialog.querySelector('[data-fl-live]'), frame = dialog.querySelector('iframe');
   // the app's own scale for its phone: min(0.8, (viewport height - 72) / 912)
   const fitLive = () => live.style.setProperty('--fl-s', Math.min(0.8, (innerHeight - 72) / BODY_H).toFixed(4));
+  // The dialog shows the app in a frame, which the server must allow (X-Frame-Options SAMEORIGIN, not DENY). It
+  // is asked once; until a yes comes back, or on a no, the link itself opens the app on its own page, where it
+  // stands in the same iPhone frame, so no visitor ever sees a refused frame.
+  let framable = false;
+  if (wide.matches && window.fetch) {
+    fetch(frame.dataset.src, { method: 'HEAD', cache: 'no-store' })
+      .then(r => { framable = r.ok && !/deny/i.test(r.headers.get('x-frame-options') || ''); })
+      .catch(() => {});
+  }
   const open = e => {
-    // a phone, or a click meant for a new tab: the link itself opens the app
-    if (!wide.matches || (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0))) return;
+    // a phone, a click meant for a new tab, or a server that refuses frames: the link itself opens the app
+    if (!wide.matches || !framable || (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0))) return;
     if (e) e.preventDefault();
     if (!frame.getAttribute('src')) frame.src = frame.dataset.src;   // the app starts on the first open and keeps its session
     fitLive();

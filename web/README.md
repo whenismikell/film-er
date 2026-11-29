@@ -53,3 +53,6 @@ The app's files are content-hashed and cached for a year; the site's files keep 
 - The landing page respects `prefers-reduced-motion`: the loops hold a still frame and the numbers stand as written.
 - The demo dialog on wide screens embeds the app at `/app/?embed=1`; on a phone, "Try the demo" opens
   `/app/?demo=landing` full screen, and its Done button returns to the landing.
+- The dialog needs the proxy to allow same-origin frames (`X-Frame-Options SAMEORIGIN`, see
+  [`deploy/Caddyfile.snippet`](../deploy/Caddyfile.snippet)). The page asks first; where frames are refused,
+  "Try the demo" opens the app on its own page instead.

@@ -11,10 +11,12 @@ film-er.michalismikellis.dev {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
-		X-Frame-Options DENY
+		# SAMEORIGIN, not DENY: the landing page shows the app (/app/?embed=1) in a frame of its own; other sites still cannot frame it
+		X-Frame-Options SAMEORIGIN
 		-Server
 	}
 
-	# nginx in filmer-web serves the SPA, caches /assets/* itself, and proxies /api/* to the API.
+	# nginx in filmer-web serves the landing (/), the app (/app/) and the first page (/legacy/), sets their cache
+	# headers itself, and proxies /api/* to the API.
 	reverse_proxy filmer-web:80
 }
