@@ -28,3 +28,4 @@
 | [0024](0024-latest-ios-only.md) | Support the latest major iOS only | accepted |
 | [0025](0025-server-side-scoring-prefetch.md) | Scoring on the server; app holds a prefetched queue | accepted (default, reversible) |
 | [0026](0026-web-demo.md) | Web replica of the app for the portfolio, hosted on the Hetzner server | accepted |
+| [0027](0027-landing-at-root.md) | Static landing page at the site root; web app at /app/, first page at /legacy/ | accepted |

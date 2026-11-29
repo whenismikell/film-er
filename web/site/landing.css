@@ -1,0 +1,635 @@
+/* =====================================================================================
+   film-er landing: the page's own CSS.
+
+   The kit in assets/ draws the page (grid, type, nav, cards, panels, footer, motion). This file
+   holds only what the kit leaves to a page: the iPhone frame and the app's own screens inside the
+   visuals, the demo dialog, the brand's wordmark colours and one panel height per card group.
+
+   Every value inside a visual comes from the app (web/src/styles.css, web/src/components/PhoneFrame.tsx).
+   The classes are prefixed fl- because the kit owns the short names the app uses (.stage, .pill, .muted).
+   ===================================================================================== */
+
+:root {
+  /* the app's tokens, as web/src/styles.css names them */
+  --fl-accent: #fa5c4d;
+  --fl-bg: #000;
+  --fl-bg2: #1c1c1e;
+  --fl-bg3: #2c2c2e;
+  --fl-fg: #fff;
+  --fl-fg2: rgba(235, 235, 245, 0.6);
+  --fl-line: rgba(255, 255, 255, 0.12);
+  --fl-red: #ff453a;
+  --fl-green: #30d158;
+  --fl-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, system-ui, sans-serif;
+  /* added: the cream of the logo's "film" (sampled from web/public/logo.png); the lit ground behind the
+     app screens is the kit's sand, the same family */
+  --fl-cream: #f3e4d2;
+}
+
+/* ------------------------------------------------------------------ the wordmark
+   The app icon's mark (an inline SVG, redrawn from web/public/favicon-512.png) beside the logo's own lettering
+   (img/wordmark.webp, cut from web/public/logo.png: "film" in cream, "-er" in coral). */
+.nav__logo { color: var(--fl-cream); gap: 9px; }
+.nav__logo img { border-radius: 0; }
+.nav__logo img.fl-wordmark { height: 21px; margin-top: 1px; }
+
+/* the header's "Try the demo" is 36px tall on every screen, as tall as the section links' pill beside it
+   (a touch smaller than the kit's 44px); an invisible margin round it keeps the tap area 44px tall */
+html .nav:not(.is-open) .nav__actions .btn { position: relative; height: 36px; min-height: 0; padding-inline: 16px; font-size: 14px; line-height: 1; }
+html .nav:not(.is-open) .nav__actions .btn::before { content: ""; position: absolute; inset: -4px -2px; }
+
+/* ------------------------------------------------------------------ the mark's fan on hover
+   The mark is the app icon redrawn as SVG, each film frame its own group.
+   Under the pointer (or the keyboard's focus) the two frames fan apart from one point under the pair: the
+   front one tilts forward and lifts, the back one tilts back and drops, on a spring; they settle back
+   together when it leaves. A transition, so a pointer leaving halfway turns the fan back from where it is.
+   (Units are the icon's own 512-unit drawing.) */
+.nav__logo svg.fl-mark { flex: none; width: 27px; height: 24px; overflow: visible; }
+.fl-mark__back, .fl-mark__front { transform-box: view-box; transform-origin: 256px 430px; transition: transform 380ms cubic-bezier(0.25, 1, 0.5, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nav__logo:is(:hover, :focus-visible) .fl-mark__front { transform: rotate(9deg) translate(10px, -14px); transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .nav__logo:is(:hover, :focus-visible) .fl-mark__back  { transform: rotate(-9deg) translate(-10px, 6px); transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+}
+
+/* ------------------------------------------------------------------ the nav links: pills, no underline
+   Two things, kept apart. The section on screen (aria-current="location", set by landing.js) has one pill
+   that slides to the next section's link as the page scrolls, and is gone over the hero and the footer;
+   the pointer never moves it. A link under the pointer or the keyboard lights its own, fainter pill in place. */
+.nav__link { border-radius: 999px; }
+.nav__link:hover, .nav__link:focus-visible { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.nav__links { position: relative; }
+.nav__link::before, .nav__link[aria-current]::after { content: none; }
+.fl-navpill {
+  position: absolute; left: 0; top: 50%; z-index: 0; width: var(--pw, 0px); height: 36px; margin-top: -18px;
+  border-radius: 999px; background: color-mix(in oklab, var(--ink) 12%, transparent); pointer-events: none;
+  opacity: 0; transform: translateX(var(--px, 0px));
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), width 320ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease;
+}
+.fl-navpill.is-on { opacity: 1; }
+.fl-navpill.is-jump { transition: opacity 180ms ease; }   /* it appears where it is needed; it slides only between links */
+.nav__item { position: relative; z-index: 1; }
+@media (max-width: 1023px) { .fl-navpill { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fl-navpill { transition: opacity 180ms ease; } }
+
+/* the bar's "Try the demo" stands in for the hero's: landing.js sets --fl-cta from 0 (the hero's button whole
+   on screen) to 1 (wholly under the bar) as the page scrolls, so the two never show at once */
+@media (min-width: 1024px) {
+  .nav__actions[data-fl-navcta] { opacity: var(--fl-cta, 1); }
+  .nav__actions[data-fl-navcta].is-away { visibility: hidden; }
+}
+
+/* ------------------------------------------------------------------ the second button
+   The dealt tonal button mixes 8% of the ink into the ground. On this near-black page that is #191919,
+   1.13:1 off the ground, so the button reads as switched off. It takes the app's own third surface
+   (1.42:1), the fill the app gives its own controls. On a phone the kit makes the second action a
+   text link under the filled one (system.css); its tonal rule outranks that, so the fill is taken off
+   here and the link stands as the kit means it. */
+html[data-buttons="tonal"] .btn--secondary { background: var(--fl-bg3); }
+html[data-buttons="tonal"] .btn--secondary:hover { background: color-mix(in oklab, var(--ink) 24%, var(--bg)); }
+@media (max-width: 639px) {
+  html[data-buttons="tonal"] .btn-row > .btn--secondary,
+  html[data-buttons="tonal"] .btn-row > .btn--secondary:hover { background: none; }
+}
+
+/* ------------------------------------------------------------------ the iPhone frame (the live demo's)
+   Apple's iPhone 16 bezel exactly as the app's own page draws it: body 453x912, the screen 393x852 at
+   30/30 with a 56px corner, the bezel image over the screen. --fl-s is its scale; landing.js sets it. */
+.fl-phone {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1;
+  width: calc(453px * var(--fl-s, 0.7237)); height: calc(912px * var(--fl-s, 0.7237));
+}
+.fl-iphone { position: absolute; top: 0; left: 0; width: 453px; height: 912px; transform-origin: top left; transform: scale(var(--fl-s, 0.7237)); }
+.fl-iphone-shadow { position: absolute; inset: 36px 14px 20px; border-radius: 72px; box-shadow: 0 50px 110px rgba(0, 0, 0, 0.7), 0 12px 30px rgba(0, 0, 0, 0.5); }
+.fl-screen {
+  position: absolute; left: 30px; top: 30px; width: 393px; height: 852px; border-radius: 56px; overflow: hidden;
+  z-index: 1; background: var(--fl-bg); color: var(--fl-fg);
+  font-family: var(--fl-font); font-size: 17px; line-height: 1.25; letter-spacing: normal; text-align: left;
+  -webkit-font-smoothing: antialiased;
+  --inset-top: 59px; --inset-bottom: 34px;
+}
+.fl-bezel { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+
+/* ------------------------------------------------------------------ the hero: the film cards alone
+   The app's card at its own size (353x530 on an iPhone 16), scaled by --fl-s to the frame it stands in
+   (landing.js). A frame too short for the whole card (data-cut) shows it from the top, cut by the frame's
+   foot. --fl-out is how far a swiped card travels to be wholly outside the frame. */
+.fl-hero {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 1;
+  width: calc(353px * var(--fl-s, 0.9)); height: calc(530px * var(--fl-s, 0.9));
+}
+.fl-hero[data-cut] { top: 28px; translate: -50% 0; }
+.fl-hero__in {
+  position: absolute; top: 0; left: 0; width: 353px; height: 530px; transform-origin: top left; transform: scale(var(--fl-s, 0.9));
+  color: var(--fl-fg); font-family: var(--fl-font); font-size: 17px; line-height: 1.25; letter-spacing: normal; text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+.fl-hero .fl-deck { position: absolute; inset: 0; margin: 0; }
+/* Each card carries one fixed shadow that travels with it: nothing in the loop animates a shadow, so the
+   whole swipe is movement and fading only, which every browser runs without redrawing the cards. (An
+   animated shadow is redrawn every frame, and Safari showed that as a flash round the deck.) The card
+   underneath is not drawn while it is covered, so its shadow never stacks with the top card's. */
+.fl-hero .fl-card { border-radius: 24px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6), 0 10px 18px rgba(0, 0, 0, 0.18); }
+.fl-hero .fl-poster { box-shadow: none; }
+/* Safari can let a moving card's rounded clip slip for a frame where the card holds blurred content; a mask
+   is a clip it always keeps (the shadow stands on the card itself, outside the mask) */
+.fl-hero .fl-poster { -webkit-mask-image: linear-gradient(#000, #000); mask-image: linear-gradient(#000, #000); }
+
+/* ------------------------------------------------------------------ the film card (web/src/screens/Swipe.tsx) */
+.fl-deck { position: relative; flex: 1; min-height: 0; margin: 8px 20px; display: grid; place-items: center; }
+.fl-card { position: absolute; width: 100%; max-width: 100%; max-height: 100%; aspect-ratio: 2 / 3; }
+/* every piece of a card is laid over the card's own box, so the card moves as one drawing */
+.fl-poster { position: absolute; inset: 0; overflow: hidden; border-radius: 24px; background: var(--fl-bg3); box-shadow: 0 10px 18px rgba(0, 0, 0, 0.18); }
+.fl-poster::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255, 255, 255, 0.14); pointer-events: none; }
+.fl-poster img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+/* The blur under a card's title. The app draws it with stacked backdrop filters (ProgressiveBlur.tsx: the
+   bottom 26%, to 18px). On this page the cards never stop moving, and a backdrop filter is drawn again
+   whenever its card changes layer, which showed as a blink. So here the blur is a second copy of the poster,
+   blurred once and shown through a mask that brings it in over the same bottom 26%. A blurred picture is
+   not held by its card's rounded clip in every browser, so the copy carries the card's corners itself. */
+.fl-poster img.fl-soft { clip-path: inset(0 round 24px); filter: blur(18px); -webkit-mask-image: linear-gradient(to bottom, transparent 74%, #000 90%); mask-image: linear-gradient(to bottom, transparent 74%, #000 90%); }
+.fl-scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.55)); }
+.fl-labels { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.fl-title { font-size: 22px; font-weight: 700; line-height: 1.2; color: #fff; }
+.fl-meta { display: flex; align-items: center; gap: 8px; font-size: 15px; color: rgba(255, 255, 255, 0.8); font-variant-numeric: tabular-nums; }
+.fl-star { display: inline-flex; align-items: center; gap: 4px; }
+/* the two stamps: the app's ring and word (3px, 17px at 800, 12 degrees), each one drawing with a soft
+   backing so the word reads on any poster */
+.fl-stamp { position: absolute; top: 24px; height: 42px; width: auto; overflow: visible; opacity: 0; pointer-events: none; }
+.fl-stamp rect { fill: rgba(0, 0, 0, 0.5); stroke: currentColor; stroke-width: 3; }
+.fl-stamp text { fill: currentColor; font-family: var(--fl-font); font-size: 17px; font-weight: 800; }
+.fl-stamp--yes { left: 24px; color: var(--fl-green); rotate: -12deg; }
+.fl-stamp--no { right: 24px; color: var(--fl-red); rotate: 12deg; }
+
+/* ------------------------------------------------------------------ the hero's loop: two cards, two swipes a cycle
+   The motion is CSS on the kit's loop contract ([data-m-loop]: one --m-cycle, paused off screen and by the
+   pause button, held on the frame at --m-still under reduced motion). Two cards, A and B, take turns: the
+   one on top swipes out (to the side its own --dir says: 1 right, kept; -1 left, passed), waits outside the
+   frame, and comes back to the middle under the other card, invisible. It fades in only once the card above
+   has slid a few pixels off it, and is on top for the next swipe.
+
+   Every change a card makes at a turn (coming back, hiding, going under) is in that card's own keyframes,
+   at one instant, so no turn depends on two cards changing in the same frame. A card that comes back is
+   invisible in the very keyframe that brings it back, so a browser that draws the two cards a frame apart
+   (Safari did, and showed both cards and both shadows for a frame: a dark flicker round the deck) has
+   nothing to show. Each card carries one fixed shadow; nothing animates a shadow. landing.js changes what a
+   card shows only while it is outside the frame or invisible. */
+.fl-loop[data-m-loop] { --m-cycle: 7.2s; --m-still: 0.21; --m-safe: 0px; padding-bottom: 0; }
+.fl-loop .fl-card { --dir: 1; will-change: transform, opacity; }
+.fl-loop .fl-card[data-dir="left"] { --dir: -1; }
+.fl-loop .fl-card[data-dir="left"] .fl-stamp--yes, .fl-loop .fl-card:not([data-dir="left"]) .fl-stamp--no { visibility: hidden; }
+.fl-loop .fl-card--a { animation: fl-a var(--m-cycle) linear infinite; }
+.fl-loop .fl-card--b { animation: fl-b var(--m-cycle) linear infinite; }
+.fl-loop .fl-card--a .fl-stamp { animation: fl-stamp-a var(--m-cycle) linear infinite; }
+.fl-loop .fl-card--b .fl-stamp { animation: fl-stamp-b var(--m-cycle) linear infinite; }
+
+/* A: on top and swiped in the first half; back under B, invisible, at 50%; fades in as B leaves */
+@keyframes fl-a {
+  0%     { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 2; }
+  8%     { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 2; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  20%    { transform: translateX(calc(var(--dir) * 118px)) rotate(calc(var(--dir) * 6.5deg)); animation-timing-function: linear; }
+  23%    { transform: translateX(calc(var(--dir) * 128px)) rotate(calc(var(--dir) * 7deg)); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.45); }
+  28.5%  { transform: translateX(calc(var(--dir) * var(--fl-out, 640px))) rotate(calc(var(--dir) * 16deg)); opacity: 1; z-index: 2; animation-timing-function: step-end; }
+  50%    { transform: translateX(0) rotate(0deg); opacity: 0; z-index: 1; }
+  59.5%  { transform: translateX(0) rotate(0deg); opacity: 0; z-index: 1; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+  65%    { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 1; animation-timing-function: step-end; }
+  100%   { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 2; }
+}
+/* B: the same half a cycle later */
+@keyframes fl-b {
+  0%     { transform: translateX(0) rotate(0deg); opacity: 0; z-index: 1; }
+  9.5%   { transform: translateX(0) rotate(0deg); opacity: 0; z-index: 1; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+  15%    { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 1; animation-timing-function: step-end; }
+  50%    { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 2; }
+  58%    { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 2; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  70%    { transform: translateX(calc(var(--dir) * 118px)) rotate(calc(var(--dir) * 6.5deg)); animation-timing-function: linear; }
+  73%    { transform: translateX(calc(var(--dir) * 128px)) rotate(calc(var(--dir) * 7deg)); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.45); }
+  78.5%  { transform: translateX(calc(var(--dir) * var(--fl-out, 640px))) rotate(calc(var(--dir) * 16deg)); opacity: 1; z-index: 2; animation-timing-function: step-end; }
+  100%   { transform: translateX(calc(var(--dir) * var(--fl-out, 640px))) rotate(calc(var(--dir) * 16deg)); opacity: 1; z-index: 2; }
+}
+/* a card's stamp comes up as it leans away and is cleared while the card is outside the frame */
+@keyframes fl-stamp-a { 0%, 10% { opacity: 0; } 18%, 40% { opacity: 1; animation-timing-function: step-end; } 41%, 100% { opacity: 0; } }
+@keyframes fl-stamp-b { 0%, 60% { opacity: 0; } 68%, 90% { opacity: 1; animation-timing-function: step-end; } 91%, 100% { opacity: 0; } }
+
+/* The kit holds every loop still under 640px. This one runs there too: the swipe is the product's whole
+   idea and the people it is for are on phones (the brief asks for the swipe animation by name). The kit
+   adds no pause button at that width, so landing.js adds the kit's own. Reduced motion still holds it. */
+@media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+  .fl-loop[data-m-loop] * { animation-delay: 0s !important; }
+  .fl-loop[data-m-loop]:not(.is-m-off, .is-m-paused) * { animation-play-state: running !important; }
+}
+
+/* ------------------------------------------------------------------ the statement: the brief's line, set large
+   The line in the display face, large and still, in the middle of its screen, as wide as its 14ch. On an upright screen the
+   line stands in the upper third (a short block set in the true middle of a tall screen reads as
+   sunk), which also keeps it a screen away from the next section's heading. */
+.fl-statement { font-size: clamp(52px, 9vw, 150px); line-height: 1; letter-spacing: -0.035em; margin: 0; color: var(--ink); max-width: 14ch; }
+@media (max-width: 639px) { .fl-statement { font-size: clamp(44px, 14vw, 84px); } }
+#idea > .wrap { justify-content: center; }
+#idea .section-head { max-width: none; margin-bottom: 0; gap: var(--s-6); }
+@media (min-width: 640px) and (orientation: portrait) { #idea > .wrap { padding-bottom: 26svh; } }
+
+/* ------------------------------------------------------------------ the four steps: the app's screens as fragments
+   One least panel height for the group (cards.md): the cards run to the foot of their screen, so the
+   panels take what that screen leaves, from 150px on a phone to a phone's own height on a tablet. Each
+   stage is a size container, and every fragment below lays itself out for the height it is given, so it
+   always stands whole in its panel (only the swipe card runs out through the panel's edge). */
+#how .panel { --p-h: 160px; }
+#how .step-num { margin-bottom: 14px; }
+/* the picture on top of each step and its number, title and lines under it: the panel runs flush to the
+   card's top and sides, and its hairline moves to its foot */
+#how .card > .panel--flush { order: -1; margin: calc(-1 * var(--c-pad) - 1px) calc(-1 * var(--c-pad) - 1px) var(--c-pad); }
+#how .card > .panel--flush::after { box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--ink) 7%, transparent); }
+#how .stage { container: flp / size; }
+#how .stage > * { --fl-my: 12px; --fl-r: 16px; }
+/* a centred fragment is as wide as the app's own screen (the kit's --w), less where the panel is narrower */
+#how .stage > .at-center { --w: 393px; }
+@container flp (min-height: 200px) { #how .stage > * { --fl-my: 24px; --fl-r: 22px; } }
+@container flp (min-height: 420px) { #how .stage > * { --fl-r: 28px; } }
+
+/* 640-1023px: the kit runs a two-screen section's card rows to the foot of each screen from 1024px;
+   here the same, so the two cards of each screen fill it */
+@media (min-width: 640px) and (max-width: 1023px) {
+  #how > .wrap > .grid:last-child, #how > .wrap > .group > .grid:last-child { align-self: stretch; flex: 1 1 auto; min-height: 0; }
+}
+/* a phone: the four cards share two screens, so the number stands beside its title and the heading says it all */
+@media (max-width: 639px) {
+  #how .panel { --p-h: 166px; }
+  #how .section-head > p { display: none; }
+  #how .card > .step-num { align-self: flex-start; width: 28px; height: 28px; margin: 0 0 -28px; }
+  #how .card > h3 { display: flex; align-items: center; min-height: 28px; padding-left: 38px; }
+}
+
+.fl-frag {
+  position: relative; width: 100%; overflow: hidden; background: var(--fl-bg); color: var(--fl-fg);
+  border-radius: var(--fl-r, 22px); box-shadow: 0 28px 56px -24px rgba(0, 0, 0, 0.55);
+  font-family: var(--fl-font); font-size: 17px; line-height: 1.25; letter-spacing: normal; text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+.fl-frag img { display: block; max-width: none; }
+
+/* 1. the search (web/src/screens/Seed.tsx): the field, then as many whole results as the panel holds */
+.fl-search { --fl-head: 50px; --fl-row: 62px; --fl-img: 40px; font-size: 15px; }
+.fl-search-row { display: flex; align-items: center; gap: 10px; height: var(--fl-head); padding: 0 12px; box-sizing: border-box; }
+.fl-field { flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; box-sizing: border-box; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); }
+.fl-field svg { flex: none; color: var(--fl-fg2); }
+/* the field works: landing.js searches the catalogue as you type. 16px, so iOS does not zoom on focus. */
+.fl-field > input { flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 16px; letter-spacing: inherit; caret-color: var(--fl-accent); -webkit-appearance: none; appearance: none; }
+.fl-field > input::placeholder { color: var(--fl-fg2); opacity: 1; }
+.fl-field:focus-within { border-color: rgba(255, 255, 255, 0.3); }
+.fl-clear, .fl-cancel { margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fl-clear { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: -8px; padding: 0; border-radius: 50%; }
+.fl-clear[hidden] { display: none; }
+.fl-cancel { padding: 0 4px; }
+.fl-clear:focus-visible, .fl-cancel:focus-visible { outline: 2px solid var(--fl-accent); outline-offset: 2px; }
+/* a result is a button: the film chosen here is the card of step 2 */
+.fl-results li[role="button"] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 160ms ease; }
+.fl-results li[role="button"]:hover { background: rgba(255, 255, 255, 0.05); }
+.fl-results li[role="button"]:focus-visible { outline: 2px solid var(--fl-accent); outline-offset: -2px; }
+.fl-swipecard .fl-poster img { transition: opacity 220ms ease; }
+.fl-swipecard.is-swap .fl-poster img { opacity: 0; }
+.fl-results li.fl-none { color: var(--fl-fg2); }
+.fl-results li.fl-none ~ li { display: none; }
+.fl-results { margin: 0; padding: 0; list-style: none; }
+.fl-results li { display: flex; align-items: center; gap: 12px; height: var(--fl-row); margin: 0; padding: 0 16px; box-sizing: border-box; }
+.fl-results li + li { border-top: 1px solid var(--fl-line); }
+.fl-results li.is-on { background: rgba(255, 255, 255, 0.07); }
+.fl-results img { flex: none; width: calc(var(--fl-img) * 2 / 3); height: var(--fl-img); object-fit: cover; border-radius: 6px; background: var(--fl-bg3); }
+.fl-results li > span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.fl-results b { font-size: 1em; font-weight: 500; }
+.fl-results small { font-size: 0.88em; color: var(--fl-fg2); }
+.fl-results svg { flex: none; width: 20px; height: 20px; color: var(--fl-accent); }
+.fl-results li:nth-child(n + 2) { display: none; }
+@container flp (min-height: 200px) {
+  .fl-search { --fl-head: 62px; --fl-row: 75px; --fl-img: 54px; font-size: 16px; }
+  .fl-search-row { padding: 0 14px; }
+  .fl-field { height: 40px; padding: 0 14px; }
+  .fl-results svg { width: 24px; height: 24px; }
+}
+@container flp (min-height: 260px) { .fl-results li:nth-child(2) { display: flex; } }
+@container flp (min-height: 335px) { .fl-results li:nth-child(3) { display: flex; } }
+@container flp (min-height: 420px) {
+  .fl-search { --fl-head: 76px; --fl-row: 97px; --fl-img: 66px; font-size: 17px; }
+  .fl-search-row { padding: 0 16px; }
+  .fl-field { height: 46px; }
+  .fl-results li { gap: 14px; padding: 0 20px; }
+  .fl-results img { border-radius: 8px; }
+}
+@container flp (min-height: 512px) { .fl-results li:nth-child(4) { display: flex; } }
+@container flp (min-height: 609px) { .fl-results li:nth-child(5) { display: flex; } }
+@container flp (min-height: 706px) { .fl-results li:nth-child(6) { display: flex; } }
+
+/* 2. one card for the visitor to swipe. The card is as wide as its rocking leaves room
+   for, stands whole where the panel is tall enough, and otherwise runs out through the panel's foot. */
+.fl-swipecard { width: min(260px, 100cqw - 150px); margin-inline: auto; overflow: visible; background: none; border-radius: 0; box-shadow: none; }
+.fl-swipecard .fl-card { position: relative; max-height: none; transform-origin: 50% 135%; }
+.fl-swipecard .fl-poster { border-radius: 20px; box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.6); }
+.fl-swipecard .fl-stamp { top: 7%; height: auto; }
+.fl-swipecard .fl-stamp--yes { left: 7%; width: 60%; }
+.fl-swipecard .fl-stamp--no { right: 7%; width: 30.4%; }
+/* the card never moves by itself. It answers a drag: landing.js moves it with the pointer, flings it past the
+   threshold and deals it back after a moment (is-user from the first touch). */
+.fl-swipecard .fl-card { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.fl-swipecard .fl-card img { -webkit-user-drag: none; pointer-events: none; }
+.fl-swipecard.is-user .fl-card { animation: none; cursor: grabbing; transform: translateX(var(--dx, 0px)) rotate(var(--rot, 0deg)); opacity: var(--op, 1); }
+.fl-swipecard.is-user .fl-stamp { animation: none; }
+.fl-swipecard.is-user .fl-stamp--yes { opacity: var(--yes, 0); }
+.fl-swipecard.is-user .fl-stamp--no { opacity: var(--no, 0); }
+.fl-swipecard.is-user.is-free .fl-card { cursor: grab; transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 260ms ease; }
+.fl-swipecard.is-user.is-free .fl-stamp { transition: opacity 200ms ease; }
+.fl-swipecard.is-user.is-gone .fl-card { transition: transform 360ms cubic-bezier(0.5, 0, 0.85, 0.45), opacity 200ms ease 200ms; }
+.fl-swipecard.is-user.is-back .fl-card { transition: none; }
+/* while the step 2 card is held by a mouse or pen, the whole page keeps the grabbing cursor and nothing on it
+   answers the pointer or selects (landing.js sets the class for the length of the gesture) */
+html.gesture-grabbing { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+html.gesture-grabbing * { pointer-events: none; -webkit-user-select: none; user-select: none; }
+
+/* 3. the showdown (web/src/screens/Showdown.tsx). A short panel sets the two films side by side; from
+   290px they stack as in the app, the champion on top; from 440px the app's own header shows too. */
+.fl-showdown { display: flex; height: calc(100cqh - 2 * var(--fl-my)); }
+/* each film is a button: the one you choose is the champion, and step 4 shows it as tonight's pick */
+.fl-slot { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--fl-bg3); color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fl-slot > img { transition: filter 320ms ease, scale 520ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fl-slot:hover > img { scale: 1.03; }
+.fl-slot:focus-visible { outline: 2px solid var(--fl-accent); outline-offset: -2px; z-index: 1; }
+.fl-slot .fl-champion { opacity: 0; scale: 0.9; transition: opacity 220ms ease, scale 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fl-slot.is-champ .fl-champion { opacity: 1; scale: 1; }
+.fl-showdown.is-picked .fl-slot:not(.is-champ) > img { filter: brightness(0.5) saturate(0.7); }
+.fl-showdown-head, .fl-slot-labels, .fl-slot-title, .fl-slot-meta { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .fl-slot > img, .fl-slot .fl-champion { transition: none; } .fl-slot:hover > img { scale: none; } }
+.fl-slot > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.fl-slot::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64%; background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.5) 46%, transparent); }
+.fl-showdown-head { position: absolute; left: 0; right: 0; top: 14px; z-index: 1; display: none; flex-direction: column; gap: 2px; text-align: center; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+.fl-showdown-head b { font-size: 15px; font-weight: 600; }
+.fl-showdown-head small { font-size: 12px; opacity: 0.85; }
+.fl-champion, .fl-vs { background: rgba(28, 28, 30, 0.72); border: 1px solid rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.fl-champion { position: absolute; left: 8px; top: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 16px; }
+.fl-slot-labels { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; }
+.fl-slot-title { display: block; font-size: 15px; font-weight: 700; }
+.fl-slot-title > span { display: none; }   /* side by side, a title has room for the name alone */
+.fl-slot-meta { display: none; font-size: 15px; color: rgba(255, 255, 255, 0.8); }
+.fl-vs { position: absolute; left: 50%; top: 50%; z-index: 2; translate: -50% -50%; padding: 7px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; line-height: 1; }
+@container flp (min-height: 290px) {
+  .fl-showdown { flex-direction: column; max-height: calc(min(100cqw - 48px, 393px) * 2.1); }
+  .fl-champion { left: 12px; top: 12px; }
+  .fl-slot-labels { gap: 4px; padding: 14px 16px; }
+  .fl-slot-title { font-size: 20px; }
+  .fl-slot-title > span { display: inline; }
+  .fl-slot-meta { display: block; }
+}
+@container flp (min-height: 440px) {
+  .fl-showdown-head { display: flex; }
+  .fl-slot:first-of-type::before { content: ""; position: absolute; left: 0; right: 0; top: 0; z-index: 1; height: 58%; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.62) 46%, transparent); }
+  .fl-showdown-head { z-index: 2; }
+  .fl-slot:first-of-type .fl-champion { top: 68px; z-index: 2; }
+}
+
+/* 4. tonight's pick (web/src/screens/Pick.tsx), with the app's provider pills: every service keeps its own
+   hue at one lightness and chroma, oklch(0.69 0.24 H), as web/src/lib/providers.ts sets them (drawn at
+   13px here). A short panel sets the poster beside the words; from 480px the app's own column. */
+.fl-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 8px; align-content: center; padding: 12px; }
+.fl-pick-top { display: contents; }
+/* the confetti of the app's own pick screen (web/src/components/Confetti.tsx), kept inside this card */
+.fl-pick > canvas { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+.fl-pick.is-new .fl-pick-poster, .fl-pick.is-new .fl-pick-text { animation: fl-pick-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes fl-pick-in { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .fl-pick.is-new .fl-pick-poster, .fl-pick.is-new .fl-pick-text { animation: none; } }
+.fl-pick-poster { grid-row: 1 / span 2; align-self: center; width: 66px; height: 99px; object-fit: cover; border-radius: 9px; background: var(--fl-bg3); box-shadow: 0 14px 24px rgba(0, 0, 0, 0.35); }
+.fl-pick-text { grid-column: 2; min-width: 0; display: flex; flex-direction: column; gap: 2px; align-self: end; }
+.fl-tonight { font-size: 11px; font-weight: 600; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); }
+.fl-pick-title { font-size: 20px; font-weight: 700; line-height: 1.15; }
+.fl-pick-meta { font-size: 13px; color: var(--fl-fg2); }
+/* one service in a short panel, two from 300px, three where they have the room: none is ever cut */
+.fl-pills { grid-column: 2; align-self: start; display: flex; flex-wrap: wrap; gap: 8px; }
+.fl-pill:nth-child(n + 2) { display: none; }
+.fl-pill { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; box-sizing: border-box; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); font-size: 13px; font-weight: 500; white-space: nowrap; color: oklch(0.69 0.24 var(--h)); background: oklch(0.69 0.24 var(--h) / 0.2); }
+.fl-pill--neutral { color: oklch(0.69 0 var(--h)); background: oklch(0.69 0 var(--h) / 0.2); }
+.fl-pill svg { flex: none; width: 14px; height: 14px; }
+.fl-pill svg:last-child { width: 11px; height: 11px; }
+@container flp (min-height: 300px) {
+  .fl-pick { column-gap: 16px; row-gap: 16px; padding: 20px; }
+  .fl-pick-poster { grid-row: 1; width: 84px; height: 126px; border-radius: 12px; }
+  .fl-pick-text { gap: 6px; align-self: center; }
+  .fl-tonight { font-size: 13px; }
+  .fl-pick-title { font-size: 28px; }
+  .fl-pick-meta { font-size: 15px; }
+  .fl-pills { grid-column: 1 / -1; }
+  .fl-pill:nth-child(2) { display: inline-flex; }
+}
+@container flp (min-height: 350px) and (max-height: 479.98px) { .fl-pill:nth-child(3) { display: inline-flex; } }
+@container flp (min-height: 480px) and (min-width: 441px) { .fl-pill:nth-child(3) { display: inline-flex; } }
+@container flp (min-height: 480px) {
+  .fl-pick { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 22px 22px 24px; text-align: center; }
+  .fl-pick-text { display: contents; }
+  .fl-tonight { order: -1; margin-bottom: 12px; }
+  .fl-pick-poster { width: min(100%, max(100px, calc((100cqh - 285px) * 2 / 3))); height: auto; aspect-ratio: 2 / 3; border-radius: 14px; }
+  .fl-pick-title { margin-top: 16px; }
+  .fl-pick-meta { margin-top: 6px; }
+  .fl-pills { justify-content: center; margin-top: 16px; }
+}
+
+/* ------------------------------------------------------------------ the engine: one screen on its dotted ground
+   (--g-screen is the kit's hook for a CSS ground's least height), the frame lower where the split stacks */
+#engine { --g-screen: 100svh; }
+@media (min-width: 640px) and (max-width: 1023px) { #engine .frame { --ratio: 52%; } }
+/* stacked, the frame keeps the section's own gap under the words */
+@media (max-width: 1023px) { #engine .frame { margin-top: 24px; } }
+/* 1024-1279px: the words stand in a narrow column, so the frame beside them is as tall as they are */
+@media (min-width: 1024px) and (max-width: 1279px) { #engine .frame { --ratio: 112%; } }
+@media (max-width: 639px) {
+  #engine { --g-screen: 100lvh; }
+  #engine .frame { --ratio: 66%; }
+  /* a phone keeps the heading, the three facts and the diagram on one screen, centred on the ground
+     as the kit centres it from 640px */
+  #engine .t-lead { display: none; }
+  #engine > .wrap { justify-content: center; }
+}
+/* the diagram is held (data-dg-still) and plays while the pointer is on its frame. At rest (the kit's
+   own .is-still) its marks stand at once, with no fade as it scrolls into view; while it plays, the
+   kit's own transitions run. */
+#engine .dg.is-still *, #engine .dg.is-still *::before, #engine .dg.is-still *::after { transition-duration: 0ms !important; }
+/* When a pulse reaches the scorer, its ripple (an animated ring) is drawn on a compositor layer of its own.
+   The browser then moves whatever paints over it onto layers too, for as long as the ripple runs, and text
+   on a layer is set on whole pixels while text off one is not: the labels and nodes jumped a fraction of a
+   pixel at every pulse. Each node and the lines now keep a layer of their own all the time, so nothing
+   changes hands when the ripple starts or stops. */
+#engine .dg .dg-node, #engine .dg .dg-svg { will-change: transform; transform: translateZ(0); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+
+/* the dotted ground drifts from right to left: only the dot layer of the kit's ground moves (one 22px cell
+   every 2.6s, so the loop has no seam), under the ground's own fixed mask and glows. landing.js runs it only
+   while the section is on screen (is-drift). */
+@media (prefers-reduced-motion: no-preference) {
+  #engine.bg-dots::before { animation: fl-dots 2.6s linear infinite paused; }
+  #engine.bg-dots.is-drift::before { animation-play-state: running; }
+}
+@keyframes fl-dots { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 0, 0 0, -22px 0; } }
+/* The diagram's own ground is the same ruling: the section's dot, its 22px cell and its drift. landing.js
+   sets --fl-dx/--fl-dy so the frame's dots fall exactly where the section's would, and keeps the two
+   animations on one clock. */
+#engine .dg::before {
+  background-image: radial-gradient(circle at 11px 11px, color-mix(in oklab, var(--ink) calc(26% * var(--g-kl, 1)), transparent) 1.15px, transparent 1.9px);
+  background-size: 22px 22px; background-position: var(--fl-dx, 0px) var(--fl-dy, 0px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #engine .dg::before { animation: fl-dots-in 2.6s linear infinite paused; }
+  #engine.is-drift .dg::before { animation-play-state: running; }
+}
+@keyframes fl-dots-in { from { background-position: var(--fl-dx, 0px) var(--fl-dy, 0px); } to { background-position: calc(var(--fl-dx, 0px) - 22px) var(--fl-dy, 0px); } }
+
+/* ------------------------------------------------------------------ the films: six posters from the catalogue
+   (three under 1024px, two on a phone, where each still stands as a picture), then the three facts */
+.fl-wall { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gutter); margin-top: var(--head-gap); }
+.fl-wall > picture { display: block; min-width: 0; }
+.fl-wall img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; background: var(--fl-bg3); }
+/* Each poster is the app's film card: under the pointer it rises a little inside the accent's ring, and a
+   click turns it over (the app's FlipCard: a real 3D turn, half a second) to the film's details as the app
+   lists them, Summary, Directed by, Starring, Genres, read from the app's own API. landing.js wraps each
+   poster in .fl-flip and writes the back. */
+.fl-flip { position: relative; display: block; min-width: 0; aspect-ratio: 2 / 3; border-radius: 12px; perspective: 700px; cursor: pointer; outline: 2px solid transparent; outline-offset: 3px; -webkit-tap-highlight-color: transparent; transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), outline-color 180ms ease; }
+@media (hover: hover) { .fl-flip:hover { transform: translateY(-8px); outline-color: var(--fl-accent); } }
+.fl-flip:focus-visible { outline-color: var(--fl-accent); }
+/* The turn is a CSS transition, so a click mid-turn turns it back from wherever it is. Each face is a plane
+   in 3D that hides its back; the back face starts turned half round. */
+.fl-flip__in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 640ms cubic-bezier(0.3, 1.25, 0.45, 1); }
+.fl-flip.is-flipped .fl-flip__in { transform: rotateY(180deg); }
+.fl-flip__face { position: absolute; inset: 0; transform: rotateY(0deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.fl-flip__face > picture { display: block; }
+.fl-flip__back { transform: rotateY(180deg); overflow: hidden; border-radius: 12px; background: var(--fl-bg2); border: 1px solid rgba(255, 255, 255, 0.08); color: var(--fl-fg); font-family: var(--fl-font); letter-spacing: normal; text-align: left; -webkit-font-smoothing: antialiased; }
+.fl-flip__scroll { height: 100%; box-sizing: border-box; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: none; }
+/* The back is a scroller of its own, and Safari lets a face turned away still take the pointer: a wheel or a
+   trackpad over a poster scrolled the hidden details instead of the page. A face takes the pointer only
+   while it faces the visitor, and the details hand the scroll on to the page at their end. */
+.fl-flip__back { pointer-events: none; }
+.fl-flip.is-flipped .fl-flip__back { pointer-events: auto; }
+.fl-flip.is-flipped .fl-flip__front { pointer-events: none; }
+.fl-flip__scroll::-webkit-scrollbar { display: none; }
+/* a poster card is a control: quick clicks turn it, they never select its words or picture, nor anything
+   round it (landing.js stops the double and triple click's selection), and its picture never drags away */
+.fl-flip, .fl-flip * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.fl-flip img { -webkit-user-drag: none; }
+.fl-flip__title { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.fl-flip__sec { display: flex; flex-direction: column; gap: 2px; }
+.fl-flip__sec > b { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.2px; color: var(--fl-fg2); }
+.fl-flip__sec > span { font-size: 12.5px; line-height: 1.4; }
+@media (max-width: 1023px) {
+  .fl-flip__scroll { padding: 18px; gap: 12px; }
+  .fl-flip__title { font-size: 19px; }
+  .fl-flip__sec > b { font-size: 11px; }
+  .fl-flip__sec > span { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .fl-flip, .fl-flip__in { transition: none; } .fl-flip:hover { transform: none; } }
+#films .stats { margin-top: var(--head-gap); }
+/* the heading's second sentence starts its own line */
+#films h2 > .muted { display: block; }
+@media (max-width: 1023px) {
+  .fl-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fl-wall > :nth-child(n + 4) { display: none; }
+}
+@media (max-width: 639px) {
+  .fl-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fl-wall > :nth-child(n + 3) { display: none; }
+  /* the three facts one under the other, all on the left */
+  #films .stats { grid-template-columns: minmax(0, 1fr); }
+  #films .stats > div { align-items: flex-start; text-align: left; }
+}
+
+/* from 1024px the three facts stand left, centre and right */
+@media (min-width: 1024px) {
+  #films .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #films .stats > div:nth-child(2) { align-items: center; text-align: center; }
+  #films .stats > div:nth-child(3) { align-items: flex-end; text-align: right; }
+  #films .stats > div:nth-child(2) .fl-count[data-on] { text-align: center; }
+  #films .stats > div:nth-child(3) .fl-count[data-on] { text-align: right; }
+}
+
+/* ------------------------------------------------------------------ the counting numbers
+   counter.js (Motion's animate, built from web/site/src/counter.ts) counts a section's numbers up when
+   they come on screen. landing.js first fixes each box at the width of its finished number, and the digits
+   are of one width, so nothing beside a number moves while it counts. */
+.fl-count { display: inline-block; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* the heading's number and its noun keep a line of their own, so the line never re-wraps as the number counts */
+.fl-row { display: block; white-space: nowrap; }
+.fl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.fl-count[data-on] { text-align: left; }
+/* the finished digits hold the box's size, hidden; the zeros and the counting digits are drawn over them,
+   aligned as the number is (landing.js) */
+.fl-count[data-on] { position: relative; }
+.fl-count__size { visibility: hidden; }
+.fl-count__shown { position: absolute; top: 0; left: 0; right: 0; white-space: nowrap; }
+
+/* ------------------------------------------------------------------ the footer
+   The name and the two link columns, then the legal lines: the TMDB notice on the left with the copyright
+   on the right of the same line, and the credits line under them, opening downwards. The credits open and close as an
+   accordion (landing.js animates the height). The link columns take the nav's pill under the pointer, in
+   place of the kit's drawn underline. */
+#try.footer { border-top: 0; padding-bottom: calc(var(--s-6) + var(--bar)); }   /* --bar: room for the phone's action bar */
+#try .footer__legal { align-items: flex-start; }
+#try .footer__legal > .fl-tmdb { flex: 1 1 0; min-width: 0; }
+#try .footer__legal > .credits { flex-basis: 100%; }
+#try .footer__legal > .fl-copy { flex: none; margin-left: auto; }
+#try .credits > :not(summary) { margin-top: 0; }
+#try .credits__body { overflow: hidden; }
+/* the credits line is a control: clicking it again and again never selects it or the lines round it; the
+   credits themselves, once open, stay selectable to be copied */
+#try .credits > summary { -webkit-user-select: none; user-select: none; }
+#try .credits__in { padding-top: var(--s-2); max-width: 110ch; }
+html #try .footer__col ul a {
+  display: inline-flex; align-items: center; margin: -5px -12px; padding: 5px 12px; border-radius: 999px;
+  background: none; text-decoration: none; transition: background-color 160ms ease, color 160ms ease;
+}
+html #try .footer__col ul a:is(:hover, :focus-visible) { background: color-mix(in oklab, var(--ink) 9%, transparent); color: var(--ink); }
+
+/* ------------------------------------------------------------------ the footer on a phone: one screen
+   The name and the legal lines; the section links are in the menu above and the data sources in the
+   credits line, so the two link columns stand from 640px only. */
+@media (max-width: 639px) {
+  #try .footer__col { display: none; }
+  /* a phone stacks the legal lines: the TMDB notice, the credits, then the copyright last */
+  #try .footer__legal > .fl-tmdb { flex-basis: 100%; }
+  #try .footer__legal > .fl-copy { order: 3; margin-left: 0; }
+}
+
+/* ------------------------------------------------------------------ the live demo (from 700px)
+   The same stage and the same frame as the app's own page: its ground, its scale, min(0.8, (viewport
+   height - 72) / 912). The screen is the app itself in an iframe (/app/?embed=1), started on the first open. */
+html:has(.fl-demo[open]) { overflow: hidden; }
+.fl-demo {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 100% at 50% 0%, #1a1a1f, #0a0a0a 70%);
+}
+.fl-demo:not([open]) { display: none; }
+.fl-demo::backdrop { background: #0a0a0a; }
+.fl-demo[open] { animation: fl-demo-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes fl-demo-in { from { opacity: 0; } }
+.fl-demo__stage { position: absolute; inset: 0; display: grid; place-items: center; }
+.fl-demo .fl-phone { position: relative; left: auto; top: auto; translate: none; width: calc(453px * var(--fl-s, 0.8)); height: calc(912px * var(--fl-s, 0.8)); }
+.fl-demo .fl-iphone { transform: scale(var(--fl-s, 0.8)); }
+.fl-demo .fl-screen iframe { display: block; width: 100%; height: 100%; border: 0; background: #000; color-scheme: dark; }
+/* the button stands in a box of its own: the motion layer keeps every .btn position: relative for its press */
+.fl-demo__close { position: absolute; top: 20px; right: 24px; z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .fl-demo[open] { animation: none; } }
+
+/* ------------------------------------------------------------------ a phone (under 640px)
+   The one "Try the demo" sits in the header, on the right where the menu button was: no menu (the three
+   section links are a scroll away), no button in the hero and no bar at the foot of the screen. The hero's
+   frame keeps a 3:4 shape, so the swipe cards stand in it whole. */
+@media (max-width: 639px) {
+  .nav:not(.is-open) .nav__toggle { display: none; }
+  .nav:not(.is-open) .nav__actions { display: flex; margin-left: auto; }
+  .hero .btn-row > .btn--primary { display: none; }
+  .hero--split .hero__media { flex: none; height: auto; aspect-ratio: 3 / 4; }
+  /* a link inside the credits' sentence stays on its line: the kit's 44px tap box is for footer links that
+     stand alone */
+  #try .credits__in a { display: inline; min-height: 0; min-width: 0; }
+  /* the statement takes its own height and a band of room above and below, not a whole screen */
+  main > #idea { height: auto; min-height: 0; padding-block: 112px; }
+  main > #idea > .wrap { flex: none; height: auto; padding-bottom: 0; }
+}
+
+/* ------------------------------------------------------------------ the hero heading's entrance
+   The kit (motion.js) wraps each word of the h1 in a clipped box while the words rise, then puts the plain
+   text back. Safari sets a box clipped by overflow on the line at its foot, so the risen words stood about
+   0.165em low and jumped up when the plain text came back. Here the box keeps the text's own baseline and
+   clips with a clip-path instead (only below the line, where the words rise from), so the words end exactly
+   where the plain text stands, in every browser. */
+.hero[data-enter] h1 .m-w { overflow: visible; vertical-align: baseline; clip-path: inset(-1em -0.5em 0 -0.5em); }

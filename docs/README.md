@@ -83,6 +83,7 @@ Costs: none beyond what already exists. TMDB free tier (non-commercial, attribut
 2. ~~API~~ **Done 2026-10-14** (`api/`): search, sessions, verdicts with the ADR-0016 scorer, early finish, showdown, feedback. 11 tests; ~25 ms per verdict.
 3. ~~App~~ **Done 2026-10-15** (`ios/`, SwiftUI, XcodeGen project): morphing title, Spotlight-free top search, swipe deck with flip cards and tap hint, fixed-slot showdown with intro and collisions, ambient pick screen with confetti, OKLCH brand pills, settings. Tested on an iPhone 16 (iOS 27) against the Hetzner backend.
 4. ~~Portfolio demo~~ **Web replica done 2026-10-28** (`web/`, React + Vite + Motion, ADR-0026): same backend, every screen replicated, served by nginx on the server at port 8080 inside a CSS iPhone frame. Publishing decisions still open.
+5. ~~Landing page~~ **Done 2026-11-29** (`web/site`, ADR-0027): a static landing page at https://film-er.michalismikellis.dev with the steps as working demos; the app moved to `/app/`, the first page to `/legacy/`.
 
 Naming: since 2026-10-28 all product copy (web, iOS, bundle display name, page title) writes the name **film-er** with a plain hyphen, matching the logo. The em-dash spelling survives only in these design docs and the repo history.
 

@@ -7,6 +7,17 @@ import bezel from '../assets/iphone16-black.webp'
  *  Measured from the PNG at 3px/pt: body 453×912pt, screen cut-out 393×852pt at (30, 30), corner radius ≈56pt (fitted). */
 const BODY_W = 453, BODY_H = 912, SCREEN_X = 30, SCREEN_Y = 30, SCREEN_R = 56
 
+/** One build, two addresses, read once from the URL:
+ *  /app/      the live app, opened from the landing page at the site root. On a phone it is the whole page from
+ *             the first frame (no sheet sliding up, nothing behind it) and Done goes back to the landing; on a
+ *             wide screen it stands alone in the iPhone frame. With `?embed` the landing's own iPhone frame holds
+ *             it in an iframe, so only the screen is drawn, at the frame's insets (no stage, no second bezel).
+ *  /legacy/   the first landing page, kept as it shipped: the pitch beside the phone, and on a phone the pitch
+ *             with the app behind a "Demo app" button. */
+const QUERY = new URLSearchParams(window.location.search)
+const EMBED = QUERY.has('embed')
+const LEGACY = window.location.pathname.startsWith('/legacy')
+
 /** On wide screens the app sits inside a CSS iPhone 16 next to the landing copy; on a phone browser it
  *  fills the viewport and uses the real safe-area insets. */
 export function PhoneFrame({ children }: { children: ReactNode }) {
@@ -22,6 +33,14 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
     return () => { mq.removeEventListener('change', onChange); window.removeEventListener('resize', onChange); clearInterval(tick) }
   }, [])
 
+  const statusbar = (
+    <div className="statusbar" aria-hidden>
+      <span className="statusbar-ear statusbar-time">{time}</span>
+      <span className="statusbar-ear statusbar-right"><Cellular /><Wifi /><Battery /></span>
+    </div>
+  )
+  // before the width test: the landing's iframe is 393px wide, which would otherwise read as a phone browser
+  if (EMBED) return <div className="screen screen-framed">{statusbar}{children}<div className="homebar" aria-hidden /></div>
   if (!framed) return <MobileStage>{children}</MobileStage>
   return (
     <div className="stage">
@@ -29,10 +48,7 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
         <div className="iphone" style={{ transform: `scale(${scale})` }}>
           <div className="iphone-shadow" aria-hidden />
           <div className="iphone-screen screen screen-framed" style={{ left: SCREEN_X, top: SCREEN_Y, borderRadius: SCREEN_R }}>
-            <div className="statusbar" aria-hidden>
-              <span className="statusbar-ear statusbar-time">{time}</span>
-              <span className="statusbar-ear statusbar-right"><Cellular /><Wifi /><Battery /></span>
-            </div>
+            {statusbar}
             {children}
             <div className="homebar" aria-hidden />
           </div>
@@ -40,14 +56,22 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
           <img className="bezel" src={bezel} alt="" width={BODY_W} height={BODY_H} draggable={false} />
         </div>
       </div>
-      <Landing />
+      {LEGACY && <Landing />}
     </div>
   )
 }
 /** Phone browsers get the same pitch, stacked, with the app behind a "Demo app" button: it slides up as a
  *  full-screen sheet with a Done bar, like a UIKit full-screen cover. */
 function MobileStage({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(!LEGACY)
+  // the legacy page closes its sheet; the app returns to the landing (back when it is the page we came from, so
+  // its scroll position holds)
+  const done = () => {
+    if (LEGACY) return setOpen(false)
+    const from = document.referrer ? new URL(document.referrer) : null
+    if (from && from.origin === window.location.origin && from.pathname === '/') window.history.back()
+    else window.location.replace('/')
+  }
   useEffect(() => {
     document.body.classList.toggle('sheet-open', open)
     // Safari tints both its bars from theme-color: the page base on the pitch, black behind the sheet
@@ -56,8 +80,8 @@ function MobileStage({ children }: { children: ReactNode }) {
   }, [open])
   return (
     <div className="mstage">
-      <Landing mobile onDemo={() => setOpen(true)} />
-      <AnimatePresence>
+      {LEGACY && <Landing mobile onDemo={() => setOpen(true)} />}
+      <AnimatePresence initial={LEGACY}>
         {open && (
           <motion.div className="demo-sheet" role="dialog" aria-label="film-er demo"
             initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
@@ -65,7 +89,7 @@ function MobileStage({ children }: { children: ReactNode }) {
             <div className="demo-bar">
               <span className="demo-bar-side" />
               <b>film-er demo</b>
-              <button className="demo-done" onClick={() => setOpen(false)}>Done</button>
+              <button className="demo-done" onClick={done}>Done</button>
             </div>
             <div className="demo-body"><div className="screen screen-native screen-sheet">{children}</div></div>
           </motion.div>

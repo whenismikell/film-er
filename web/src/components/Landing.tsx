@@ -6,7 +6,7 @@ import googlePlay from '../assets/google-play-mono.svg?raw'
 export function Landing({ mobile = false, onDemo }: { mobile?: boolean; onDemo?: () => void }) {
   return (
     <aside className={mobile ? 'landing landing-mobile' : 'landing'}>
-      <img className="landing-logo" src="/logo.png" alt="film-er" width="1254" height="1254" decoding="async" />
+      <img className="landing-logo" src={`${import.meta.env.BASE_URL}logo.png`} alt="film-er" width="1254" height="1254" decoding="async" />
       <div className="landing-copy">
         <p className="landing-lead">Can't decide what to watch tonight?<br />film-er turns the choice into a game.</p>
         <ol className="landing-steps">

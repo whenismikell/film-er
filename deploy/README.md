@@ -25,7 +25,8 @@ company tool itself is not modified, only its proxy config gains a site block.
 2. Add the block from `Caddyfile.snippet` to `deploy/Caddyfile` in the company-tool repo (a PR; its CI deploys it),
    then on the server `docker restart company-tool-caddy-1` so the container picks up the new file.
 3. `SERVER=company-tool deploy/deploy.sh` here, so `web` is recreated attached to the shared network.
-4. https://film-er.michalismikellis.dev serves the page; `/api/*` is proxied by the web container's nginx to the
-   API, so no second hostname and no CORS. Caddy fetches and renews the certificate.
+4. https://film-er.michalismikellis.dev serves the landing page, `/app/` the web app and `/legacy/` the first page
+   (ADR-0027); `/api/*` is proxied by the web container's nginx to the API, so no second hostname and no CORS.
+   Caddy fetches and renews the certificate.
 Later: point the iOS app at `https://film-er.michalismikellis.dev/api`, drop `NSAllowsArbitraryLoads`, and close
 ports 8010/8080 in the Hetzner firewall.
