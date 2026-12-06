@@ -633,3 +633,26 @@ html:has(.fl-demo[open]) { overflow: hidden; }
    clips with a clip-path instead (only below the line, where the words rise from), so the words end exactly
    where the plain text stands, in every browser. */
 .hero[data-enter] h1 .m-w { overflow: visible; vertical-align: baseline; clip-path: inset(-1em -0.5em 0 -0.5em); }
+
+/* ------------------------------------------------------------------ the reveal
+   index.html's head script holds the page until its first screen is complete, then shows it at once.
+   Meanwhile the root element carries the dark base itself, so the window keeps the page's colour (and
+   theme-color's) and never flashes another, and the content is invisible and takes no clicks. The hero's red
+   frame skips its own half-second fade while the page is held, so it is whole when the page appears. A small
+   mark comes up only when the wait passes a second (a slow connection), breathing gently until the page
+   shows. */
+html:is(.fl-wait, .fl-reveal) { background: var(--bg, #0a0a0a); }
+html.fl-wait body { opacity: 0; pointer-events: none; }
+html.fl-reveal body { transition: opacity 400ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+html.fl-wait .hero [data-fx] > canvas.fx-canvas { transition: none !important; }
+html.fl-wait::after {
+  content: ""; position: fixed; inset: 0; margin: auto; width: 40px; height: 40px; pointer-events: none;
+  background: url("img/favicon-192.png") center / contain no-repeat;
+  opacity: 0; animation: fl-wait-in 300ms ease 1s forwards, fl-wait-breathe 1.6s ease-in-out 1.3s infinite;
+}
+@keyframes fl-wait-in { to { opacity: 0.9; } }
+@keyframes fl-wait-breathe { 50% { scale: 0.9; } }
+@media (prefers-reduced-motion: reduce) {
+  html.fl-reveal body { transition: none; }
+  html.fl-wait::after { animation: fl-wait-in 1ms linear 1s forwards; }
+}

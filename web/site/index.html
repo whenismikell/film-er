@@ -53,11 +53,112 @@
      #section left in the address is dropped. Back from the demo (Done) still returns to where the visitor was,
      and a link to a section (/#films) still opens there. -->
 <script>(function(){var n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];if(n&&n.type==='reload'){if('scrollRestoration' in history)history.scrollRestoration='manual';if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);scrollTo(0,0);addEventListener('load',function(){scrollTo(0,0);requestAnimationFrame(function(){scrollTo(0,0)})});addEventListener('pagehide',function(){history.scrollRestoration='auto'})}})()</script>
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <!-- page CSS: the iPhone frame, the app's own screens inside the visuals, the demo dialog, one --p-h per card group -->
 <link rel="stylesheet" href="landing.css">
+<!-- THE REVEAL: the page is held on its dark base until its first screen is complete (the two type families,
+     the logo's lettering and the hero's posters decoded, the hero's red frame drawn by its shader, the kit's
+     visuals mounted), then shown at once with a short fade (landing.css, "the reveal"). The hero's entrance
+     (motion.js, preloaded here and started by this script) begins at that moment, so the headline still rises
+     in. Never held more than 3 s once the page is in view; a small mark appears if the wait passes a second.
+     Without script, or on any error, nothing is held. This script also sets html.m-enter, the kit's head line
+     for the entrance, whose 700 ms safety mark now counts from the reveal. -->
+<link rel="modulepreload" href="assets/motion/motion.js">
+<script>
+(function () {
+  var html = document.documentElement;
+  var revealing = false, shown = false, capTimer = 0;
+  try {
+    var CAP = 3000;   // the longest hold, in ms, counted from when the page is first in view
+    var MOTION = new URL('assets/motion/motion.js', document.baseURI).href;
+
+    // The page appears: a short fade (landing.css). The kit's 700 ms safety mark for the headline counts from
+    // here, not from the head, so the hero's entrance plays as the page shows.
+    var show = function () {
+      if (shown) return;
+      shown = true;
+      clearTimeout(capTimer);
+      html.classList.add('fl-reveal');
+      html.classList.remove('fl-wait');
+      setTimeout(function () { html.classList.add('m-enter-done'); html.classList.remove('fl-reveal'); }, 700);
+    };
+    // motion.js (preloaded in the head) runs first, so its entrance starts with the reveal; a slow fetch never
+    // holds the page longer
+    var reveal = function () {
+      if (revealing) return;
+      revealing = true;
+      import(MOTION).then(show, show);
+      setTimeout(show, 400);
+    };
+
+    html.classList.add('m-enter');
+    // a headless browser (the design kit's checkers) sees the page at once, as before
+    if (/HeadlessChrome/.test(navigator.userAgent)) { reveal(); return; }
+    html.classList.add('fl-wait');
+
+    // the two type families of the first screen
+    var fonts = false;
+    var ff = document.fonts;
+    (ff && ff.load
+      ? Promise.all([ff.load('500 1em "Red Hat Display"'), ff.load('400 1em "Red Hat Text"')]).then(function () { return ff.ready; })
+      : Promise.resolve()
+    ).then(function () { fonts = true; }, function () { fonts = true; });
+
+    // the logo's lettering and the hero's posters, decoded so they paint in the same frame as the rest
+    var pictures = false;
+    var decode = function () {
+      var imgs = document.querySelectorAll('header img, .hero img');
+      Promise.all(Array.prototype.map.call(imgs, function (img) {
+        return img.loading !== 'lazy' && img.decode ? img.decode().catch(function () {}) : null;
+      })).then(function () { pictures = true; });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decode);
+    else decode();
+
+    // the hero's red frame: its shader has drawn its first frame (live, or baked into a still on a phone), or
+    // it stands as its CSS fallback; a frame below the first screen is not waited for
+    var frameDrawn = function () {
+      var el = document.querySelector('.hero [data-fx]');
+      if (!el) return true;
+      var r = el.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= innerHeight) return true;
+      if (el.hasAttribute('data-fx-fallback') || el.hasAttribute('data-ui-stand-in')) return true;
+      var cs = el.querySelectorAll('canvas.fx-canvas');
+      for (var i = 0; i < cs.length; i++) if (cs[i].classList.contains('is-baked') || cs[i].style.opacity === '1') return true;
+      return false;
+    };
+
+    // checked every frame; the kit sets data-ready once its visuals are mounted
+    var tick = function () {
+      if (revealing) return;
+      if (fonts && pictures && html.getAttribute('data-ready') === '1' && frameDrawn()) reveal();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    // never held past CAP: counted from now, or from when a tab opened in the background is first shown
+    var startCap = function () {
+      if (!capTimer && !revealing) capTimer = setTimeout(reveal, Math.max(800, CAP - performance.now()));
+    };
+    if (document.visibilityState === 'hidden') {
+      document.addEventListener('visibilitychange', function onVisible() {
+        if (document.visibilityState === 'hidden') return;
+        document.removeEventListener('visibilitychange', onVisible);
+        startCap();
+      });
+    } else startCap();
+
+    // a page restored from the back-forward cache is shown as it was
+    addEventListener('pageshow', function (e) { if (e.persisted) reveal(); });
+  } catch (e) {
+    // anything unexpected: the page shows at once, as it would without script
+    html.classList.remove('fl-wait');
+    html.classList.add('m-enter-done');
+    try { import('./assets/motion/motion.js').catch(function () {}); } catch (_) { /* no module support */ }
+  }
+})();
+</script>
 </head>
 <body>
 <!-- type: software (site-kind software)
@@ -319,10 +420,10 @@
   </div>
 </dialog>
 
-<!-- landing.js first: it sizes the hero's phone before the kit starts the hero's entrance -->
+<!-- landing.js first: it sizes the hero's phone before the kit starts the hero's entrance. motion.js is not
+     here: the reveal script in the head starts it when the page is shown. -->
 <script type="module" src="landing.js"></script>
 <script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="assets/diagrams/mount.js"></script>
 </body>

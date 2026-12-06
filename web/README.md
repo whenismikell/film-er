@@ -50,6 +50,9 @@ The app's files are content-hashed and cached for a year; the site's files keep 
 ## Notes
 
 - Posters are loaded from TMDB's image service at runtime and never stored here.
+- The landing page is held on its dark base until its first screen is complete (fonts, logo, hero posters, the
+  hero's shader frame), then shown at once; the hero's entrance starts at that moment. It never waits more than
+  3 s once the tab is in view, and without script nothing is held (the head script in `site/index.html`).
 - The landing page respects `prefers-reduced-motion`: the loops hold a still frame and the numbers stand as written.
 - The demo dialog on wide screens embeds the app at `/app/?embed=1`; on a phone, "Try the demo" opens
   `/app/?demo=landing` full screen, and its Done button returns to the landing.
