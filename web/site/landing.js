@@ -1,6 +1,7 @@
 /* film-er landing: the page's own script. The kit (assets/) runs the page; this does what it has no part for:
 
-   1. sizes the hero's film cards to the frame they stand in;
+   1. sizes the hero's film cards to the frame they stand in, and keeps the frame's still shader from
+      drawing the same picture on every frame;
    2. deals the next film into the hero's swipe loop. The motion itself is CSS (landing.css); this only changes
       what a card shows, and only while that card is off screen or covered;
    3. opens the live demo: from 700px in the dialog's iPhone frame (the app in an iframe, /app/?embed=1); below
@@ -39,6 +40,19 @@ if (heroDeck) {
   new ResizeObserver(fitHero).observe(heroDeck.parentElement);
 }
 
+/* ------------------------------------------------------------------ 1b. the hero's red frame is a still picture
+   Its shader (the kit's silk-folds, held still with speed 0) is drawn when it comes on screen, changes size
+   or its colours change, and never on every frame. The kit runs a moving hero ground's frame loop whatever
+   its speed, so it drew the same picture 60 times a second, a full-frame shader that took GPU and main
+   thread time from the swipe and the scrolling. Its effects clock is stopped (fx.setClock: every effect
+   holds that moment and draws only when asked; this page has the one effect). */
+const heroFx = document.querySelector('.hero [data-fx]');
+if (heroFx) {
+  let still = false;
+  try { still = JSON.parse(heroFx.dataset.fxParams || '{}').speed === 0; } catch { /* a moving frame keeps its loop */ }
+  if (still) import('./assets/effects/fx.js').then(({ default: fx }) => fx.setClock(6)).catch(() => { /* the kit draws it as before */ });
+}
+
 /* ------------------------------------------------------------------ 2. the swipe loop's films
    Real films from the catalogue, all ranked close to Drive (2011) by the app's own scorer (pipeline/README.md).
    dir: 1 is a right swipe (kept), -1 a left one (passed). */
@@ -56,14 +70,22 @@ const loop = document.querySelector('[data-fl-loop]');
 if (loop) {
   const A = loop.querySelector('.fl-card--a'), B = loop.querySelector('.fl-card--b');
   const film = i => FILMS[((i % FILMS.length) + FILMS.length) % FILMS.length];
+  // A label's words change inside its own text node. Replacing the node (textContent) is a change to the
+  // page's tree, and the kit's :has() rules then make the browser restyle the whole page (about 650
+  // elements) at every swap; changing the words in place restyles nothing.
+  const say = (el, text) => {
+    const t = el.firstChild;
+    if (t && t.nodeType === 3 && !t.nextSibling) { if (t.data !== text) t.data = text; }
+    else el.textContent = text;
+  };
   const show = (card, f) => {
     if (card.dataset.film === f.title) return;
     card.dataset.film = f.title;
     card.dataset.dir = f.dir < 0 ? 'left' : 'right';   // a card swipes the film it shows
     card.querySelectorAll('img').forEach(img => { img.src = POSTER + f.poster; });   // the poster and its soft copy
-    card.querySelector('[data-fl-title]').textContent = f.title;
-    card.querySelector('[data-fl-time]').textContent = f.time;
-    card.querySelector('[data-fl-rate]').textContent = f.rate;
+    say(card.querySelector('[data-fl-title]'), f.title);
+    say(card.querySelector('[data-fl-time]'), f.time);
+    say(card.querySelector('[data-fl-rate]'), f.rate);
   };
   /* Everything is read from card A's own clock, never counted, so a pause, a hidden tab or a late timer
      cannot put the films out of step with the motion. In cycle k (two swipes):
@@ -87,8 +109,16 @@ if (loop) {
   const host = loop.closest('[data-ui-pause-host]') || loop;
   addEventListener('pointerenter', e => { if (e.target === host) e.stopImmediatePropagation(); }, true);
   sync();
-  // the posters to come, fetched once the page has loaded, so a card never comes back empty
-  const preload = () => FILMS.slice(2).forEach(f => { new Image().src = POSTER + f.poster; });
+  // The posters to come, fetched once the page has loaded and decoded one after the other, so a card never
+  // comes back empty and no poster is decoded at the moment a card first shows it. The images are kept, so
+  // the browser keeps their decoded pictures for the cards.
+  const kept = [];
+  const preload = () => FILMS.slice(2).reduce((prev, f) => prev.then(() => {
+    const img = new Image();
+    img.src = POSTER + f.poster;
+    kept.push(img);
+    return img.decode ? img.decode().catch(() => {}) : null;
+  }), Promise.resolve());
   if (document.readyState === 'complete') preload(); else addEventListener('load', preload, { once: true });
 
   // Under 640px the kit holds loops still and adds no pause button. This page runs the hero's swipe there too
@@ -137,54 +167,84 @@ if (dialog && typeof dialog.showModal === 'function') {
    b. the pill: it stands behind the current section's link and slides to the next one as the page scrolls;
       the pointer never moves it (a link under the pointer lights its own pill, in CSS).
    c. the bar's "Try the demo": --fl-cta runs from 0 to 1 with the part of the hero's button that has
-      scrolled under the bar, so it fades in exactly as the hero's is cut away. */
+      scrolled under the bar, so it fades in exactly as the hero's is cut away.
+   The page's layout is read only when it can have changed (at the start, when the fonts are in, on load, on
+   a resize, when the page changes height) and kept in page coordinates; a scroll then only compares numbers
+   with the scroll position, and writes only what changed. (Reading the sections' boxes on every scroll
+   frame, between writes, made the browser lay the page out again up to three times a frame whenever
+   anything had changed since the last one: a counting number, a pulse of the diagram.) */
 const navLinks = document.querySelector('.nav__links');
 const spy = [...document.querySelectorAll('.nav__links .nav__link[href^="#"]')]
   .map(a => ({ a, sec: document.getElementById(a.getAttribute('href').slice(1)) }))
   .filter(x => x.sec);
 const pill = navLinks && navLinks.querySelector('.fl-navpill');
-function placePill() {
-  if (!pill) return;
-  const cur = spy.find(x => x.a.getAttribute('aria-current') === 'location');
-  const a = cur && cur.a;
-  if (!a || !a.offsetParent) { pill.classList.remove('is-on'); return; }
-  const r = a.getBoundingClientRect(), base = navLinks.getBoundingClientRect();
-  const fresh = !pill.classList.contains('is-on');
-  pill.classList.toggle('is-jump', fresh);
-  pill.style.setProperty('--px', `${(r.left - base.left + navLinks.scrollLeft).toFixed(1)}px`);
-  pill.style.setProperty('--pw', `${r.width.toFixed(1)}px`);
-  if (fresh) { void pill.offsetWidth; pill.classList.remove('is-jump'); }
-  pill.classList.add('is-on');
-}
-if (pill && document.fonts && document.fonts.ready) document.fonts.ready.then(placePill);
-
 const navCta = document.querySelector('[data-fl-navcta]');
 const heroCta = document.querySelector('.hero .btn--primary');
 const navBar = document.querySelector('header.nav');
-function fadeCta() {
-  if (!navCta || !heroCta || !navBar) return;
-  const r = heroCta.getBoundingClientRect();
-  const p = r.height ? clamp((navBar.getBoundingClientRect().bottom - r.top) / r.height, 0, 1) : 1;
-  navCta.style.setProperty('--fl-cta', p.toFixed(3));
-  navCta.classList.toggle('is-away', p === 0);
-}
-
 {
-  let queued = false;
-  const mark = () => {
-    queued = false;
-    const mid = innerHeight / 2;
-    for (const { a, sec } of spy) {
-      const r = sec.getBoundingClientRect();
-      if (r.top <= mid && r.bottom > mid) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
+  let spans = [], links = new Map(), ctaTop = 0, ctaH = 0, barBottom = 0, vh = innerHeight, y = scrollY;
+  let current = null, ctaP = -1, queued = false;
+  // the page position of the box itself, without the hero entrance's passing transform
+  const pageTop = el => { let t = 0; for (let n = el; n; n = n.offsetParent) t += n.offsetTop; return t; };
+  const measure = () => {
+    vh = innerHeight; y = scrollY;
+    spans = spy.map(({ a, sec }) => { const r = sec.getBoundingClientRect(); return { a, top: r.top + y, bottom: r.bottom + y }; });
+    if (pill) {
+      const base = navLinks.getBoundingClientRect();
+      links = new Map(spy.map(({ a }) => {
+        const r = a.getBoundingClientRect();
+        return [a, a.offsetParent ? { x: r.left - base.left + navLinks.scrollLeft, w: r.width } : null];
+      }));
     }
-    placePill();
-    fadeCta();
+    if (heroCta && navBar) { ctaTop = pageTop(heroCta); ctaH = heroCta.offsetHeight; barBottom = navBar.getBoundingClientRect().bottom; }
   };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
-  addEventListener('resize', mark);
-  mark();
+  const placePill = () => {
+    if (!pill) return;
+    const at = current && links.get(current);
+    if (!at) { pill.classList.remove('is-on'); return; }
+    const fresh = !pill.classList.contains('is-on');
+    pill.classList.toggle('is-jump', fresh);
+    pill.style.setProperty('--px', `${at.x.toFixed(1)}px`);
+    pill.style.setProperty('--pw', `${at.w.toFixed(1)}px`);
+    if (fresh) { void pill.offsetWidth; pill.classList.remove('is-jump'); }   // it appears in place, then slides
+    pill.classList.add('is-on');
+  };
+  const render = () => {
+    queued = false;
+    // a. and b.: the section that holds the middle of the screen
+    const mid = y + vh / 2;
+    const hit = spans.find(s => s.top <= mid && s.bottom > mid);
+    const now = hit ? hit.a : null;
+    if (now !== current) {
+      if (current) current.removeAttribute('aria-current');
+      if (now) now.setAttribute('aria-current', 'location');
+      current = now;
+      placePill();
+    }
+    // c.
+    if (navCta && ctaH) {
+      const p = Math.round(clamp((y + barBottom - ctaTop) / ctaH, 0, 1) * 1000) / 1000;
+      if (p !== ctaP) {
+        ctaP = p;
+        navCta.style.setProperty('--fl-cta', String(p));
+        navCta.classList.toggle('is-away', p === 0);
+      }
+    }
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(render); } };
+  // a change of layout: measure again, put the pill on its link's new place, and show the result
+  const remeasure = () => { measure(); placePill(); queue(); };
+  addEventListener('scroll', () => { y = scrollY; queue(); }, { passive: true });
+  addEventListener('resize', remeasure);
+  addEventListener('load', remeasure, { once: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+  // the page's height changes when something above a section grows or shrinks (it is first called at once)
+  if ('ResizeObserver' in window) {
+    let h = -1;
+    new ResizeObserver(es => { const nh = es[es.length - 1].contentRect.height; if (nh !== h) { h = nh; remeasure(); } }).observe(document.body);
+  }
+  measure();
+  render();
 }
 
 /* ------------------------------------------------------------------ 5a. step 1: the search searches
@@ -476,23 +536,24 @@ const dgFrame = document.querySelector('#engine .frame');
 if (dgFrame) addEventListener('pointerenter', e => { if (e.target === dgFrame) e.stopImmediatePropagation(); }, true);
 
 /* ------------------------------------------------------------------ 7. the ranking section's dots
-   The section's dots drift only while it is on screen. The diagram's own dots are the same ruling: their
-   offset puts them exactly on the section's grid, and their animation is set to the section's clock. */
+   The section's dots drift only while it is on screen. They are two sliding layers (landing.css .fl-drift):
+   the section's, and the diagram frame's own, which is the same ruling: its offset puts its dots exactly on
+   the section's grid, and its slide is set to the section's clock. */
 const engine = document.getElementById('engine');
 if (engine && 'IntersectionObserver' in window) {
-  const dg = engine.querySelector('.dg');
+  const ground = engine.querySelector(':scope > .fl-drift'), inner = engine.querySelector('.frame > .fl-drift');
   const align = () => {
-    if (!dg) return;
-    const a = engine.getBoundingClientRect(), b = dg.getBoundingClientRect();
-    const off = v => `${(-(((v % 22) + 22) % 22)).toFixed(2)}px`;
-    dg.style.setProperty('--fl-dx', off(b.left - a.left));
-    dg.style.setProperty('--fl-dy', off(b.top - a.top));
-    const of = name => document.getAnimations().find(x => x.animationName === name);
-    const outer = of('fl-dots'), inner = of('fl-dots-in');
-    if (outer && inner) inner.currentTime = outer.currentTime;
+    if (ground && inner) {
+      const a = ground.getBoundingClientRect(), b = inner.getBoundingClientRect();
+      const off = v => `${(-(((v % 22) + 22) % 22)).toFixed(2)}px`;
+      inner.style.setProperty('--fl-dx', off(b.left - a.left));
+      inner.style.setProperty('--fl-dy', off(b.top - a.top));
+    }
+    const slides = document.getAnimations().filter(x => x.animationName === 'fl-drift');
+    for (const x of slides.slice(1)) x.currentTime = slides[0].currentTime;
   };
   new IntersectionObserver(es => { engine.classList.toggle('is-drift', es[es.length - 1].isIntersecting); align(); }).observe(engine);
-  if (dg) new ResizeObserver(align).observe(dg);
+  if (inner) new ResizeObserver(align).observe(inner);
   addEventListener('load', align, { once: true });
 }
 

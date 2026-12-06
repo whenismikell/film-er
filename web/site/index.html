@@ -335,8 +335,10 @@
 
   <!-- ENGINE: split-text-left. The diagram is the scorer as api/filmer_api/scorer.py runs it: one swipe in,
        three blocks weighed at once (w_mood 0.55, w_premise 0.35, w_author 0.10). It plays by itself while it
-       is on screen; the dotted ground drifts from right to left behind it (landing.css). -->
+       is on screen; the dotted ground drifts from right to left behind it: the dots are the two .fl-drift
+       layers, the section's and the frame's, which only slide (landing.css). -->
   <section class="section bg-dots" id="engine" aria-labelledby="engine-h">
+    <div class="fl-drift" aria-hidden="true"></div>
     <div class="wrap">
       <div class="grid grid--top">
         <div class="span-5 stack-5">
@@ -349,6 +351,7 @@
           </ul>
         </div>
         <div class="frame frame--split span-6 start-7">
+          <div class="fl-drift" aria-hidden="true"></div>
           <div class="dg" data-dg-phone="loop" data-diagram='{"layout":"lanes","alt":"Each swipe goes to the scorer, which weighs mood, story, and cast and crew at once.","input":{"label":"Your swipe","icon":"ui:pointer","sub":"Right or left","kindCompact":"pill"},"core":{"label":"Scorer","icon":"ui:sigma"},"lanes":[{"label":"Mood","icon":"ui:drama","sub":"55% of the score","kindCompact":"pill"},{"label":"Story","icon":"ui:book-open","sub":"35% of the score","kindCompact":"pill"},{"label":"Cast and crew","icon":"ui:clapperboard","sub":"10% of the score","kindCompact":"pill"}]}'></div>
         </div>
       </div>

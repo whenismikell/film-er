@@ -167,48 +167,59 @@ html[data-buttons="tonal"] .btn--secondary:hover { background: color-mix(in okla
    frame, and comes back to the middle under the other card, invisible. It fades in only once the card above
    has slid a few pixels off it, and is on top for the next swipe.
 
-   Every change a card makes at a turn (coming back, hiding, going under) is in that card's own keyframes,
-   at one instant, so no turn depends on two cards changing in the same frame. A card that comes back is
-   invisible in the very keyframe that brings it back, so a browser that draws the two cards a frame apart
-   (Safari did, and showed both cards and both shadows for a frame: a dark flicker round the deck) has
-   nothing to show. Each card carries one fixed shadow; nothing animates a shadow. landing.js changes what a
-   card shows only while it is outside the frame or invisible. */
+   The cards' motion animates transform and opacity only, with no steps, so every browser runs it off the
+   page's main thread (on the compositor; Core Animation in Safari): it stays smooth while the page loads,
+   decodes a poster or runs script. A keyframe set that also holds z-index (Chrome) or a step timing (Safari)
+   is run on the main thread instead, a frame at a time, and stuttered whenever that thread was busy.
+   Every jump a card makes at a turn is made while nobody can see it: it fades out while it is outside the
+   frame (the frame clips it), travels back to the middle invisible, and fades in under the card on top, so
+   a browser that draws the two cards a frame apart (Safari did: a dark flicker round the deck) has nothing
+   to show. The order of the two cards is a separate, tiny animation of A's z-index (B stands at 1; A goes
+   from above it to below it and back), and each of its two changes falls in the middle of a stretch where
+   the order cannot be seen: A invisible (44%), or B outside the frame (94%). Each card carries one fixed
+   shadow; nothing animates a shadow. landing.js changes what a card shows only while it is outside the
+   frame or invisible. */
 .fl-loop[data-m-loop] { --m-cycle: 7.2s; --m-still: 0.21; --m-safe: 0px; padding-bottom: 0; }
 .fl-loop .fl-card { --dir: 1; will-change: transform, opacity; }
 .fl-loop .fl-card[data-dir="left"] { --dir: -1; }
 .fl-loop .fl-card[data-dir="left"] .fl-stamp--yes, .fl-loop .fl-card:not([data-dir="left"]) .fl-stamp--no { visibility: hidden; }
-.fl-loop .fl-card--a { animation: fl-a var(--m-cycle) linear infinite; }
-.fl-loop .fl-card--b { animation: fl-b var(--m-cycle) linear infinite; }
+.fl-loop .fl-card--a { animation: fl-a var(--m-cycle) linear infinite, fl-a-z var(--m-cycle) step-end infinite; }
+.fl-loop .fl-card--b { z-index: 1; animation: fl-b var(--m-cycle) linear infinite; }
 .fl-loop .fl-card--a .fl-stamp { animation: fl-stamp-a var(--m-cycle) linear infinite; }
 .fl-loop .fl-card--b .fl-stamp { animation: fl-stamp-b var(--m-cycle) linear infinite; }
 
-/* A: on top and swiped in the first half; back under B, invisible, at 50%; fades in as B leaves */
+/* A: on top and swiped in the first third; outside the frame it fades out (28.5-36%), comes back to the
+   middle invisible (36-43%), and fades in under B as B leaves (59.5-65%) */
 @keyframes fl-a {
-  0%     { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 2; }
-  8%     { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 2; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  0%     { transform: translateX(0) rotate(0deg); opacity: 1; }
+  8%     { transform: translateX(0) rotate(0deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
   20%    { transform: translateX(calc(var(--dir) * 118px)) rotate(calc(var(--dir) * 6.5deg)); animation-timing-function: linear; }
   23%    { transform: translateX(calc(var(--dir) * 128px)) rotate(calc(var(--dir) * 7deg)); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.45); }
-  28.5%  { transform: translateX(calc(var(--dir) * var(--fl-out, 640px))) rotate(calc(var(--dir) * 16deg)); opacity: 1; z-index: 2; animation-timing-function: step-end; }
-  50%    { transform: translateX(0) rotate(0deg); opacity: 0; z-index: 1; }
-  59.5%  { transform: translateX(0) rotate(0deg); opacity: 0; z-index: 1; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
-  65%    { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 1; animation-timing-function: step-end; }
-  100%   { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 2; }
+  28.5%  { transform: translateX(calc(var(--dir) * var(--fl-out, 640px))) rotate(calc(var(--dir) * 16deg)); opacity: 1; }
+  36%    { transform: translateX(calc(var(--dir) * var(--fl-out, 640px))) rotate(calc(var(--dir) * 16deg)); opacity: 0; }
+  43%    { transform: translateX(0) rotate(0deg); opacity: 0; }
+  59.5%  { opacity: 0; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+  65%    { opacity: 1; }
+  100%   { transform: translateX(0) rotate(0deg); opacity: 1; }
 }
-/* B: the same half a cycle later */
+/* A's place in the deck: above B while it is swiped and while B fades in under it, below B while B is
+   swiped and A fades in under it */
+@keyframes fl-a-z { 0% { z-index: 2; } 44% { z-index: 0; } 94%, 100% { z-index: 2; } }
+/* B: the same half a cycle later. It leaves the frame at 78.5% and is back in the middle, invisible, from
+   the next cycle's first frame */
 @keyframes fl-b {
-  0%     { transform: translateX(0) rotate(0deg); opacity: 0; z-index: 1; }
-  9.5%   { transform: translateX(0) rotate(0deg); opacity: 0; z-index: 1; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
-  15%    { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 1; animation-timing-function: step-end; }
-  50%    { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 2; }
-  58%    { transform: translateX(0) rotate(0deg); opacity: 1; z-index: 2; animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
+  0%     { transform: translateX(0) rotate(0deg); opacity: 0; }
+  9.5%   { opacity: 0; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+  15%    { opacity: 1; }
+  58%    { transform: translateX(0) rotate(0deg); animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1); }
   70%    { transform: translateX(calc(var(--dir) * 118px)) rotate(calc(var(--dir) * 6.5deg)); animation-timing-function: linear; }
   73%    { transform: translateX(calc(var(--dir) * 128px)) rotate(calc(var(--dir) * 7deg)); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.45); }
-  78.5%  { transform: translateX(calc(var(--dir) * var(--fl-out, 640px))) rotate(calc(var(--dir) * 16deg)); opacity: 1; z-index: 2; animation-timing-function: step-end; }
-  100%   { transform: translateX(calc(var(--dir) * var(--fl-out, 640px))) rotate(calc(var(--dir) * 16deg)); opacity: 1; z-index: 2; }
+  78.5%  { transform: translateX(calc(var(--dir) * var(--fl-out, 640px))) rotate(calc(var(--dir) * 16deg)); }
+  100%   { transform: translateX(calc(var(--dir) * var(--fl-out, 640px))) rotate(calc(var(--dir) * 16deg)); opacity: 1; }
 }
-/* a card's stamp comes up as it leans away and is cleared while the card is outside the frame */
-@keyframes fl-stamp-a { 0%, 10% { opacity: 0; } 18%, 40% { opacity: 1; animation-timing-function: step-end; } 41%, 100% { opacity: 0; } }
-@keyframes fl-stamp-b { 0%, 60% { opacity: 0; } 68%, 90% { opacity: 1; animation-timing-function: step-end; } 91%, 100% { opacity: 0; } }
+/* a card's stamp comes up as it leans away and is cleared once the card can no longer be seen */
+@keyframes fl-stamp-a { 0%, 10% { opacity: 0; } 18%, 40% { opacity: 1; } 41%, 100% { opacity: 0; } }
+@keyframes fl-stamp-b { 0%, 60% { opacity: 0; } 68%, 90% { opacity: 1; } 91%, 100% { opacity: 0; } }
 
 /* The kit holds every loop still under 640px. This one runs there too: the swipe is the product's whole
    idea and the people it is for are on phones (the brief asks for the swipe animation by name). The kit
@@ -454,26 +465,45 @@ html.gesture-grabbing * { pointer-events: none; -webkit-user-select: none; user-
    changes hands when the ripple starts or stops. */
 #engine .dg .dg-node, #engine .dg .dg-svg { will-change: transform; transform: translateZ(0); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 
-/* the dotted ground drifts from right to left: only the dot layer of the kit's ground moves (one 22px cell
-   every 2.6s, so the loop has no seam), under the ground's own fixed mask and glows. landing.js runs it only
-   while the section is on screen (is-drift). */
-@media (prefers-reduced-motion: no-preference) {
-  #engine.bg-dots::before { animation: fl-dots 2.6s linear infinite paused; }
-  #engine.bg-dots.is-drift::before { animation-play-state: running; }
+/* The dotted ground drifts from right to left, one 22px cell every 2.6s, so the loop has no seam.
+   The dots are drawn once, on a layer of their own (.fl-drift::before, a cell wider than the section), and
+   only that layer moves: a transform, so the browser slides the drawn dots and never draws them again.
+   (Moving them as a background position drew the whole section's ground again on every frame while it was
+   on screen.) The layer sits under the kit's two glows and under the ground's own mask, which stand still
+   on .fl-drift, so the dots fade at the edges exactly as before. landing.js runs it only while the section
+   is on screen (is-drift). */
+#engine.bg-dots::before {
+  /* the kit's ground (backgrounds.css, .bg-dots) keeps its two glows and its mask; its dot layer is .fl-drift */
+  background-image:
+    radial-gradient(34% 46% at 6% 34%, color-mix(in oklab, var(--g-hue) calc(16% * var(--g-k)), transparent), transparent),
+    radial-gradient(30% 40% at 96% 70%, color-mix(in oklab, var(--g-hue-t) calc(24% * var(--g-k)), transparent), transparent);
 }
-@keyframes fl-dots { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 0, 0 0, -22px 0; } }
-/* The diagram's own ground is the same ruling: the section's dot, its 22px cell and its drift. landing.js
-   sets --fl-dx/--fl-dy so the frame's dots fall exactly where the section's would, and keeps the two
-   animations on one clock. */
-#engine .dg::before {
+#engine > .fl-drift {
+  position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--g-fade), #000 calc(100% - var(--g-fade)), transparent), radial-gradient(ellipse 58% 70% at 50% 40%, transparent 24%, #000 78%);
+          mask-image: linear-gradient(to bottom, transparent, #000 var(--g-fade), #000 calc(100% - var(--g-fade)), transparent), radial-gradient(ellipse 58% 70% at 50% 40%, transparent 24%, #000 78%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+/* The diagram's own ground is the same ruling: the section's dot, its 22px cell and its drift, under the
+   kit's fade for a diagram's ground (diagram.css, .dg::before, whose own dots it replaces). landing.js sets
+   --fl-dx/--fl-dy so the frame's dots fall exactly where the section's would, and keeps the two layers on
+   one clock. */
+#engine .dg::before { content: none; }
+#engine .frame > .fl-drift {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; border-radius: inherit;
+  -webkit-mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 30%, transparent 100%);
+          mask-image: radial-gradient(ellipse 62% 64% at 50% 50%, #000 30%, transparent 100%);
+}
+#engine .fl-drift::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: -22px;
   background-image: radial-gradient(circle at 11px 11px, color-mix(in oklab, var(--ink) calc(26% * var(--g-kl, 1)), transparent) 1.15px, transparent 1.9px);
   background-size: 22px 22px; background-position: var(--fl-dx, 0px) var(--fl-dy, 0px);
 }
 @media (prefers-reduced-motion: no-preference) {
-  #engine .dg::before { animation: fl-dots-in 2.6s linear infinite paused; }
-  #engine.is-drift .dg::before { animation-play-state: running; }
+  #engine .fl-drift::before { will-change: transform; animation: fl-drift 2.6s linear infinite paused; }
+  #engine.is-drift .fl-drift::before { animation-play-state: running; }
 }
-@keyframes fl-dots-in { from { background-position: var(--fl-dx, 0px) var(--fl-dy, 0px); } to { background-position: calc(var(--fl-dx, 0px) - 22px) var(--fl-dy, 0px); } }
+@keyframes fl-drift { from { transform: translateX(0); } to { transform: translateX(-22px); } }
 
 /* ------------------------------------------------------------------ the films: six posters from the catalogue
    (three under 1024px, two on a phone, where each still stands as a picture), then the three facts */
